@@ -170,6 +170,11 @@ button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+}
 .secondary {
   background: #fff;
   color: #334155;
@@ -386,7 +391,8 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 .status-awaiting_payment,
-.status-unpaid {
+.status-unpaid,
+.status-pending {
   background: #fef3c7;
   color: #92400e;
   border-color: #fcd34d;
@@ -641,6 +647,27 @@ time {
 .terminal-state h2 {
   margin-top: 12px;
 }
+.mailbox-list {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+.mailbox-card h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mailbox-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 14px 0 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.mailbox-meta p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 footer {
   border-top: 1px solid #e2e8f0;
   padding: 24px;
@@ -687,12 +714,13 @@ header * {
     font-size: 20px;
   }
   nav {
-    gap: 20px;
-    justify-content: space-between;
+    gap: 14px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
     font-size: 12px;
   }
   nav a {
-    padding: 16px 0 12px;
+    padding: 12px 0 10px;
   }
   main {
     padding: 20px 16px 40px;

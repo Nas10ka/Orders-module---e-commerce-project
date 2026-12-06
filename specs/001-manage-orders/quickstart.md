@@ -75,8 +75,11 @@ Expect zero mailbox entries. Restart the API and worker, then resume delivery. I
 ```sh
 docker compose restart api worker
 MAILBOX_MODE=deliver docker compose up -d --no-deps --force-recreate --wait worker
+curl -fsS -H "X-Customer-Email: $customer" "$api/mailbox" | jq '.receipts'
 docker compose exec -T -e ORDER_REF="$ref" mongo mongosh --quiet orders --eval 'db.mailbox.find({_id:process.env.ORDER_REF}).toArray()'
 ```
+
+You can also inspect confirmation delivery status directly on `Order detail` (`/orders/:reference`) and view delivered emails in the `Simulated mailbox` view (`/mailbox`).
 
 Discard the first refund response to simulate a lost reply. Retry with the original key. The returned refund must refer to the original charge and amount. History shows this order as refunded.
 

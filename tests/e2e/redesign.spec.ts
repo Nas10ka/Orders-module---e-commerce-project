@@ -97,3 +97,132 @@ test("Review stays split on desktop and payment countdown becomes urgent below t
     fullPage: true,
   });
 });
+
+test("Out-of-stock controls are disabled while backorderable items remain selectable", async ({
+  page,
+  harness,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Increase Desk lamp", exact: true })
+    .click();
+  await expect(page.getByLabel("Quantity for Desk lamp")).toHaveValue("1");
+  await expect(
+    page.getByRole("button", { name: "Increase Desk lamp", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Decrease Desk lamp", exact: true }),
+  ).toBeEnabled();
+  await page
+    .getByRole("button", { name: "Decrease Desk lamp", exact: true })
+    .click();
+  await expect(page.getByLabel("Quantity for Desk lamp")).toHaveValue("0");
+
+  await harness.db
+    .collection("products")
+    .updateOne({ _id: "lamp" as never }, { $set: { inStock: 0 } });
+  await harness.db
+    .collection("products")
+    .updateOne({ _id: "shelf" as never }, { $set: { inStock: 0 } });
+
+  await page.reload();
+  await expect(page.getByText("Out of stock", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Decrease Desk lamp", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Increase Desk lamp", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByLabel("Quantity for Desk lamp")).toBeDisabled();
+
+  await expect(
+    page.getByText("Backorder available", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Increase Wall shelf", exact: true }),
+  ).toBeEnabled();
+
+  await page
+    .getByRole("link", { name: "Checkout", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Review order", exact: true }),
+  ).toBeDisabled();
+  await noOverflow(page);
+});
+
+test("Confirmation email status and simulated mailbox show delivered receipts without cross-customer leakage", async ({
+  page,
+  harness,
+}, testInfo) => {
+  const { ClaimsRepository } =
+    require("../../.test-build/apps/api/src/confirmations/claims.repository.js") as {
+      ClaimsRepository: new (
+        mongo: typeof harness.mongo,
+        clock: typeof harness.clock,
+      ) => {
+        claim: () => Promise<{ payload: unknown } | null>;
+        delivered: (job: unknown) => Promise<boolean>;
+      };
+    };
+  const { Mailbox } =
+    require("../../.test-build/apps/api/src/confirmations/mailbox.js") as {
+      Mailbox: new (
+        mongo: typeof harness.mongo,
+        clock: typeof harness.clock,
+      ) => {
+        deliver: (payload: unknown) => Promise<void>;
+      };
+    };
+
+  await selectAlex(page);
+  await fillWorked(page);
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Simulate successful payment", exact: true })
+    .click();
+  await expect(page.getByText("Paid £55.18", { exact: true })).toBeVisible();
+
+  const card = page.getByRole("article", { name: "Confirmation email" });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("pending", { exact: true })).toBeVisible();
+  await expect(card).toContainText("alex@example.test");
+  await noOverflow(page);
+
+  const claims = new ClaimsRepository(harness.mongo, harness.clock);
+  const mailbox = new Mailbox(harness.mongo, harness.clock);
+  const job = await claims.claim();
+  expect(job).not.toBeNull();
+  await mailbox.deliver(job!.payload);
+  expect(await claims.delivered(job!)).toBe(true);
+
+  await expect(card.getByText("delivered", { exact: true })).toBeVisible({
+    timeout: 6000,
+  });
+  await card
+    .getByRole("link", { name: "View receipt in mailbox", exact: true })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { name: "Simulated mailbox", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("alex@example.test").first()).toBeVisible();
+  await expect(page.locator("dl.totals")).toContainText("Discount£4.00");
+  await expect(page.locator("dl.totals")).toContainText("VAT (20%)£9.20");
+  await expect(page.locator("dl.totals")).toContainText("£55.18");
+  await noOverflow(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: `evidence/mailbox-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+
+  await page
+    .getByRole("button", { name: "empty@example.test", exact: true })
+    .click();
+  await expect(
+    page.getByText("No confirmation emails yet.", { exact: true }),
+  ).toBeVisible();
+  await noOverflow(page);
+});

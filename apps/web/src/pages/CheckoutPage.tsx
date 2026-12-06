@@ -50,6 +50,16 @@ export function CheckoutPage() {
       setBusy(false);
     }
   }
+  const basketEntries = Object.entries(quantities).filter(([, q]) => q > 0);
+  const hasItems = basketEntries.length > 0;
+  const hasUnavailableStock = basketEntries.some(([id, q]) => {
+    const product = products.find((p) => p.id === id);
+    return (
+      product !== undefined &&
+      !product.allowSellingWhenOutOfStock &&
+      q > product.inStock
+    );
+  });
   return (
     <>
       <h1>Checkout</h1>
@@ -60,34 +70,48 @@ export function CheckoutPage() {
       <div className="checkout-layout">
         <section className="panel" aria-label="Edit basket">
           <h2>Your basket</h2>
-          {Object.entries(quantities)
-            .filter(([, q]) => q > 0)
-            .map(([id, q]) => {
-              const product = products.find((p) => p.id === id);
-              const name = product?.name || id;
-              const price =
-                currency === "EUR"
-                  ? product?.priceList.eurMinor
-                  : product?.priceList.gbpMinor;
-              return (
-                <div className="basket-item" key={id}>
-                  <div>
-                    <h3>{name}</h3>
-                    <p className="muted">
-                      {price === undefined
-                        ? "Unavailable in " + currency
-                        : money(price, currency) + " each · excl. VAT"}
-                    </p>
-                  </div>
-                  <QuantityControl
-                    name={name}
-                    value={q}
-                    onChange={(n) => setQuantity(id, n)}
-                  />
+          {basketEntries.map(([id, q]) => {
+            const product = products.find((p) => p.id === id);
+            const name = product?.name || id;
+            const price =
+              currency === "EUR"
+                ? product?.priceList.eurMinor
+                : product?.priceList.gbpMinor;
+            const overStock =
+              product !== undefined &&
+              !product.allowSellingWhenOutOfStock &&
+              q > product.inStock;
+            return (
+              <div className="basket-item" key={id}>
+                <div>
+                  <h3>{name}</h3>
+                  <p className="muted">
+                    {price === undefined
+                      ? "Unavailable in " + currency
+                      : money(price, currency) + " each · excl. VAT"}
+                  </p>
+                  {overStock && (
+                    <span className="status status-declined">
+                      {product.inStock === 0
+                        ? "Out of stock"
+                        : `Only ${product.inStock} left`}
+                    </span>
+                  )}
                 </div>
-              );
-            })}
-          {!Object.values(quantities).some((q) => q > 0) && (
+                <QuantityControl
+                  name={name}
+                  value={q}
+                  max={
+                    product && !product.allowSellingWhenOutOfStock
+                      ? product.inStock
+                      : undefined
+                  }
+                  onChange={(n) => setQuantity(id, n)}
+                />
+              </div>
+            );
+          })}
+          {!hasItems && (
             <p className="muted">
               Your basket is empty. Add items from the catalogue to get started.
             </p>
@@ -96,7 +120,10 @@ export function CheckoutPage() {
             Coupon code
             <input value={coupon} onChange={(e) => setCoupon(e.target.value)} />
           </label>
-          <button disabled={busy} onClick={() => run()}>
+          <button
+            disabled={busy || !hasItems || hasUnavailableStock}
+            onClick={() => run()}
+          >
             Review order
           </button>
         </section>
@@ -106,7 +133,10 @@ export function CheckoutPage() {
           {review ? (
             <>
               <OrderBreakdown checkout={review.checkout} />
-              <button disabled={busy} onClick={() => run(true)}>
+              <button
+                disabled={busy || !hasItems || hasUnavailableStock}
+                onClick={() => run(true)}
+              >
                 Place order
               </button>
             </>

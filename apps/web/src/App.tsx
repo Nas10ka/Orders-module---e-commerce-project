@@ -6,6 +6,7 @@ import { CataloguePage } from "./pages/CataloguePage";
 import { OrderHistoryPage } from "./pages/OrderHistoryPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { MailboxPage } from "./pages/MailboxPage";
 function Shell() {
   const { email, selectEmail, epoch } = useDraft(),
     [input, setInput] = useState(email),
@@ -62,6 +63,7 @@ function Shell() {
             </span>
           </span>
           <NavLink to="/orders">Order history</NavLink>
+          <NavLink to="/mailbox">Mailbox</NavLink>
         </nav>
       </header>
       <main>
@@ -123,6 +125,7 @@ function Shell() {
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/orders" element={<OrderHistoryPage />} />
             <Route path="/orders/:reference" element={<OrderDetailPage />} />
+            <Route path="/mailbox" element={<MailboxPage />} />
             <Route path="*" element={<h1>Page not found</h1>} />
           </Routes>
         </div>

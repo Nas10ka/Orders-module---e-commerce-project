@@ -4,6 +4,7 @@ import { Mongo } from "../db/mongo.module";
 import { Clock } from "../shared/clock";
 import { OrderRecord, createdOrder, lifecycle } from "./order.record";
 import { AttemptRecord, publicAttempt } from "./attempt.record";
+import { ConfirmationRecord } from "../confirmations/confirmation.record";
 import { Problem } from "../http/problem.filter";
 @Injectable()
 export class DetailQuery {
@@ -27,6 +28,9 @@ export class DetailQuery {
         .findOne({ _id: id });
       return a ? publicAttempt(a) : null;
     };
+    const c = await this.mongo
+      .collection<ConfirmationRecord>("confirmations")
+      .findOne({ _id: o._id });
     return {
       ...createdOrder(o),
       checkout: o.checkout,
@@ -35,6 +39,16 @@ export class DetailQuery {
       payment: await attempt(o.paymentId),
       lastRefundAttempt: await attempt(o.lastRefundAttemptId),
       refund: await attempt(o.refundId),
+      confirmation: c
+        ? {
+            status: c.state === "delivered" ? "delivered" : "pending",
+            recipient: c.payload.recipient,
+            attemptCount: c.attemptCount,
+            nextAttemptAt: c.nextAttemptAt.toISOString(),
+            deliveredAt: c.deliveredAt ? c.deliveredAt.toISOString() : null,
+            lastError: c.lastError ?? null,
+          }
+        : null,
     };
   }
 }

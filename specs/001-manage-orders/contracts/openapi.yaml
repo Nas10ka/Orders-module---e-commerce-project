@@ -189,6 +189,24 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
         '503': {$ref: '#/components/responses/Retry'}
+  /mailbox:
+    parameters:
+      - {$ref: '#/components/parameters/CustomerEmail'}
+    get:
+      operationId: listMailboxReceipts
+      summary: List delivered confirmation receipts for the selected customer, newest first
+      responses:
+        '200':
+          description: Delivered receipts scoped to orders owned by the selected customer.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipts]
+                properties:
+                  receipts: {type: array, items: {$ref: '#/components/schemas/MailboxReceipt'}}
+        '400': {$ref: '#/components/responses/BadInput'}
+        '404': {$ref: '#/components/responses/NotFound'}
 components:
   parameters:
     CustomerEmail:
@@ -382,9 +400,30 @@ components:
         amountMinor: {$ref: '#/components/schemas/Minor'}
         currency: {$ref: '#/components/schemas/Currency'}
         recordedAt: {$ref: '#/components/schemas/Timestamp'}
+    ConfirmationStatus:
+      type: object
+      required: [status, recipient, attemptCount, nextAttemptAt, deliveredAt, lastError]
+      properties:
+        status: {type: string, enum: [pending, delivered]}
+        recipient: {type: string, format: email}
+        attemptCount: {$ref: '#/components/schemas/UnitCount'}
+        nextAttemptAt: {$ref: '#/components/schemas/Timestamp'}
+        deliveredAt: {oneOf: [{$ref: '#/components/schemas/Timestamp'}, {type: 'null'}]}
+        lastError: {oneOf: [{type: string}, {type: 'null'}]}
+    MailboxReceipt:
+      type: object
+      required: [orderReference, recipient, subject, paymentId, paidAt, deliveredAt, checkout]
+      properties:
+        orderReference: {$ref: '#/components/schemas/Identifier'}
+        recipient: {type: string, format: email}
+        subject: {type: string}
+        paymentId: {$ref: '#/components/schemas/Identifier'}
+        paidAt: {$ref: '#/components/schemas/Timestamp'}
+        deliveredAt: {$ref: '#/components/schemas/Timestamp'}
+        checkout: {$ref: '#/components/schemas/Checkout'}
     OrderDetail:
       type: object
-      required: [reference, createdAt, expiresAt, checkout, orderStatus, paymentStatus, lastPaymentAttempt, payment, lastRefundAttempt, refund, availableActions]
+      required: [reference, createdAt, expiresAt, checkout, orderStatus, paymentStatus, lastPaymentAttempt, payment, lastRefundAttempt, refund, confirmation, availableActions]
       properties:
         reference: {$ref: '#/components/schemas/Identifier'}
         createdAt: {$ref: '#/components/schemas/Timestamp'}
@@ -400,6 +439,9 @@ components:
         refund:
           description: Successful refund, once committed.
           oneOf: [{$ref: '#/components/schemas/RefundAttempt'}, {type: 'null'}]
+        confirmation:
+          description: Read-only outbox delivery state for the order confirmation email.
+          oneOf: [{$ref: '#/components/schemas/ConfirmationStatus'}, {type: 'null'}]
         availableActions:
           type: array
           uniqueItems: true

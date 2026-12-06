@@ -16,6 +16,8 @@ import { CatalogueController } from "./catalogue/catalogue.controller";
 import { CreateOrderService } from "./orders/create-order.service";
 import { CreateOrderController } from "./orders/create-order.controller";
 import { ExpireOrderService } from "./orders/expire-order.service";
+import { MailboxController } from "./confirmations/mailbox.controller";
+import { MailboxQuery } from "./confirmations/mailbox.query";
 @Controller("health")
 class HealthController {
   constructor(private readonly mongo: Mongo) {}
@@ -35,6 +37,7 @@ class HealthController {
     PaymentsController,
     HistoryController,
     RefundsController,
+    MailboxController,
   ],
   providers: [
     CustomerScope,
@@ -46,6 +49,7 @@ class HealthController {
     PaymentService,
     RefundService,
     HistoryQuery,
+    MailboxQuery,
   ],
   exports: [ExpireOrderService],
 })

@@ -48,6 +48,23 @@ export interface Attempt {
   recordedAt: string;
   paymentId?: string;
 }
+export interface ConfirmationStatus {
+  status: "pending" | "delivered";
+  recipient: string;
+  attemptCount: number;
+  nextAttemptAt: string;
+  deliveredAt: string | null;
+  lastError: string | null;
+}
+export interface MailboxReceipt {
+  orderReference: string;
+  recipient: string;
+  subject: string;
+  paymentId: string;
+  paidAt: string;
+  deliveredAt: string;
+  checkout: Checkout;
+}
 export interface Detail {
   reference: string;
   createdAt: string;
@@ -60,6 +77,7 @@ export interface Detail {
   payment: Attempt | null;
   lastRefundAttempt: Attempt | null;
   refund: Attempt | null;
+  confirmation: ConfirmationStatus | null;
 }
 export async function api<T>(
   path: string,

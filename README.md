@@ -14,6 +14,8 @@ AI also drafted transaction boundaries, pricing assertions, application code and
 
 ## §8.1. Prerequisites and startup
 
+See [HOWTORUN.md](HOWTORUN.md) for the `run-local.sh` quick start, complete manual local startup steps, sample customer walkthrough, and troubleshooting.
+
 Use Docker with Compose v2 or newer. Host Node.js is optional; containers provide Node.js 24, MongoDB 8.0 and the Chromium version locked to Playwright. Optional walkthrough tools: a POSIX shell, `curl` supporting `--json`, `jq` and `uuidgen`.
 
 Run the launcher from the repository root:
@@ -111,15 +113,16 @@ docker compose exec -T -e ORDER_REF="$ref" mongo mongosh --quiet orders --eval '
 
 The order is paid while mailbox count is zero. Payment declines use `{"simulate":"decline"}` and permit a fresh-key retry before the original deadline. FREE100 orders follow the same flow at zero.
 
-Restart, resume and inspect delivery:
+Restart, resume and inspect delivery (via HTTP `/api/mailbox`, the web UI at `/mailbox`, or MongoDB):
 
 ```sh
 docker compose restart api worker
 MAILBOX_MODE=deliver docker compose up -d --no-deps --force-recreate --wait worker
+curl -fsS -H "X-Customer-Email: $customer" "$api/mailbox" | jq '.receipts'
 docker compose exec -T -e ORDER_REF="$ref" mongo mongosh --quiet orders --eval 'db.mailbox.find({_id:process.env.ORDER_REF}).toArray()'
 ```
 
-Delivery retries automatically; allow up to 60 seconds after recovery. The receipt remains due even if the order is refunded first.
+Delivery retries automatically; allow up to 60 seconds after recovery. The order detail page (`/orders/:reference`) also displays read-only confirmation delivery status (`pending` / `delivered`, attempt count, and last delivery issue) without blocking payment completion, and the receipt remains due even if the order is refunded first.
 
 Discard the first refund response, then replay it:
 
@@ -241,7 +244,7 @@ Use highly available MongoDB storage, durable majority writes, restore-tested ba
 
 Real payment calls cannot share a MongoDB commit. Persist durable operation IDs, send provider idempotency keys, verify and deduplicate callbacks, and reconcile unknown or late outcomes. Reconcile deadline races with provider authorization/capture semantics; reverse late authorizations where supported. Record the original charge and linked full refund rather than trusting client amounts.
 
-Real email requires provider delivery keys, retained provider message IDs and reconciliation of uncertain sends. The one-visible-receipt guarantee here is end-to-end for the persistent simulated mailbox. A provider without idempotent delivery may send duplicates after an ambiguous acknowledgement.
+Real email requires provider delivery keys, retained provider message IDs, bounded max retry limits with a dead-letter queue (DLQ) and alerting for permanently undeliverable addresses (hard bounces), and reconciliation of uncertain sends. At higher workloads, evolve from MongoDB outbox polling to a dedicated message broker or delayed queue (e.g., SQS, RabbitMQ, or BullMQ) fed by the outbox. The one-visible-receipt guarantee here is end-to-end for the persistent simulated mailbox. A provider without idempotent delivery may send duplicates after an ambiguous acknowledgement.
 
 Serve a production Vite build behind a CDN/HTTPS gateway; the Compose Vite server is for local review. Add request limits, rate controls, authentication, secret management and production logging policies. No production deployment or live external provider integration is included.
 

@@ -44,6 +44,11 @@ export function OrderDetailPage() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [order?.orderStatus]);
+  useEffect(() => {
+    if (order?.confirmation?.status !== "pending") return;
+    const timer = setInterval(load, 2000);
+    return () => clearInterval(timer);
+  }, [order?.confirmation?.status, load]);
   const seconds = order
     ? Math.max(0, Math.ceil((Date.parse(order.expiresAt) - now) / 1000))
     : 0;
@@ -167,6 +172,47 @@ export function OrderDetailPage() {
                     <time dateTime={order.lastRefundAttempt.recordedAt}>
                       {order.lastRefundAttempt.recordedAt}
                     </time>
+                  </article>
+                )}
+                {order.confirmation && (
+                  <article
+                    className="panel ledger-card"
+                    aria-label="Confirmation email"
+                  >
+                    <div className="ledger-title">
+                      <h3>Confirmation email</h3>
+                      <StatusPill status={order.confirmation.status} />
+                    </div>
+                    <p className="muted">
+                      Recipient: {order.confirmation.recipient}
+                    </p>
+                    {order.confirmation.status === "delivered" ? (
+                      <>
+                        {order.confirmation.deliveredAt && (
+                          <p className="muted">
+                            Delivered:{" "}
+                            <time dateTime={order.confirmation.deliveredAt}>
+                              {order.confirmation.deliveredAt}
+                            </time>
+                          </p>
+                        )}
+                        <Link to="/mailbox">View receipt in mailbox</Link>
+                      </>
+                    ) : (
+                      <>
+                        <p className="muted">
+                          Delivery queued (attempts:{" "}
+                          {order.confirmation.attemptCount}). Your order is
+                          already confirmed and email delivery retries
+                          automatically.
+                        </p>
+                        {order.confirmation.lastError && (
+                          <p className="muted">
+                            Last delivery issue: {order.confirmation.lastError}
+                          </p>
+                        )}
+                      </>
+                    )}
                   </article>
                 )}
               </section>

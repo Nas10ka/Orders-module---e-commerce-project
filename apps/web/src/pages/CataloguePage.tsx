@@ -101,6 +101,7 @@ export function CataloguePage() {
                   <QuantityControl
                     name={p.name}
                     value={quantities[p.id] || 0}
+                    max={p.allowSellingWhenOutOfStock ? undefined : p.inStock}
                     onChange={(q) => setQuantity(p.id, q)}
                   />
                 </div>

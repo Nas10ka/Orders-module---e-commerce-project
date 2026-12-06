@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Mongo } from "../db/mongo.module";
 import { Clock } from "../shared/clock";
 import { ConfirmationPayload } from "./confirmation.record";
-interface Receipt extends Omit<ConfirmationPayload, "orderReference"> {
+export interface Receipt extends Omit<ConfirmationPayload, "orderReference"> {
   _id: string;
   deliveredAt: Date;
 }

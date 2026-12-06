@@ -1,5 +1,5 @@
 import { Harness, waitFor } from "../support/replica-set";
-import { create, financial } from "../support/orders";
+import { create, financial, http, alex, bea } from "../support/orders";
 import { ClaimsRepository } from "../../src/confirmations/claims.repository";
 import { Mailbox } from "../../src/confirmations/mailbox";
 import { DeliveryWorker } from "../../src/confirmations/delivery.worker";
@@ -84,4 +84,97 @@ describe("US2 V8 durable confirmation recovery", () => {
       ).toBe("delivered");
     },
   );
+  test("GET /api/mailbox and OrderDetail.confirmation expose delivery progress with strict customer scoping", async () => {
+    const emptyBox = await http(h)
+      .get("/api/mailbox")
+      .set("X-Customer-Email", alex)
+      .expect(200);
+    expect(emptyBox.body).toEqual({ receipts: [] });
+    expect(emptyBox.headers["cache-control"]).toBe("no-store");
+
+    await http(h).get("/api/mailbox").expect(400);
+    await http(h)
+      .get("/api/mailbox")
+      .set("X-Customer-Email", "unknown@example.test")
+      .expect(404);
+
+    process.env.MAILBOX_MODE = "paused";
+    const o1 = await create(h);
+    const beforePay = await http(h)
+      .get(`/api/orders/${o1.reference}`)
+      .set("X-Customer-Email", alex)
+      .expect(200);
+    expect(beforePay.body.confirmation).toBeNull();
+
+    const pay1 = await financial(h, o1.reference);
+    expect(pay1.status).toBe(200);
+
+    let { claims, mailbox } = components();
+    const worker = new DeliveryWorker(claims, mailbox);
+    await worker.tick();
+
+    const pendingDetail = await http(h)
+      .get(`/api/orders/${o1.reference}`)
+      .set("X-Customer-Email", alex)
+      .expect(200);
+    expect(pendingDetail.body.orderStatus).toBe("confirmed");
+    expect(pendingDetail.body.paymentStatus).toBe("paid");
+    expect(pendingDetail.body.confirmation).toMatchObject({
+      status: "pending",
+      recipient: alex,
+      attemptCount: 1,
+      deliveredAt: null,
+      lastError: "Mailbox delivery paused",
+    });
+    expect(
+      (await http(h).get("/api/mailbox").set("X-Customer-Email", alex)).body
+        .receipts,
+    ).toEqual([]);
+
+    h.clock.advance(8000);
+    process.env.MAILBOX_MODE = "deliver";
+    await worker.tick();
+
+    const deliveredDetail = await http(h)
+      .get(`/api/orders/${o1.reference}`)
+      .set("X-Customer-Email", alex)
+      .expect(200);
+    expect(deliveredDetail.body.confirmation).toMatchObject({
+      status: "delivered",
+      recipient: alex,
+      lastError: null,
+    });
+    expect(deliveredDetail.body.confirmation.deliveredAt).toEqual(
+      expect.any(String),
+    );
+
+    h.clock.advance(5000);
+    const o2 = await create(h);
+    const pay2 = await financial(h, o2.reference);
+    expect(pay2.status).toBe(200);
+    await worker.tick();
+
+    const alexBox = await http(h)
+      .get("/api/mailbox")
+      .set("X-Customer-Email", alex)
+      .expect(200);
+    expect(alexBox.body.receipts).toHaveLength(2);
+    expect(alexBox.body.receipts.map((r: { orderReference: string }) => r.orderReference)).toEqual([
+      o2.reference,
+      o1.reference,
+    ]);
+    expect(alexBox.body.receipts[1]).toMatchObject({
+      orderReference: o1.reference,
+      recipient: alex,
+      subject: `Order confirmation ${o1.reference}`,
+      paymentId: pay1.body.id,
+      checkout: o1.checkout,
+    });
+
+    const beaBox = await http(h)
+      .get("/api/mailbox")
+      .set("X-Customer-Email", bea)
+      .expect(200);
+    expect(beaBox.body).toEqual({ receipts: [] });
+  });
 });
