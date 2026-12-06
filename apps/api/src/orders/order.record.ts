@@ -1,4 +1,7 @@
+import { randomInt } from "node:crypto";
 import { Checkout } from "../checkout/checkout.record";
+export const generateOrderReference = () =>
+  String(randomInt(10_000_000, 100_000_000));
 export type OrderStatus =
   | "awaiting_payment"
   | "confirmed"

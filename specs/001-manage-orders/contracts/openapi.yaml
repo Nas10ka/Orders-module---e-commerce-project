@@ -220,7 +220,7 @@ components:
       in: path
       required: true
       schema: {$ref: '#/components/schemas/Identifier'}
-      description: Stable reference returned at creation.
+      description: Stable 8-digit numeric order reference returned at creation (e.g. "48291053").
     IdempotencyKey:
       name: Idempotency-Key
       in: header

@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { randomUUID } from "node:crypto";
 import { Mongo } from "../db/mongo.module";
 import { CustomerScope } from "../http/customer-scope";
 import { ReviewService } from "../checkout/review.service";
@@ -7,7 +6,11 @@ import { normalizeBasket } from "../checkout/pricing";
 import { Placement } from "../checkout/checkout.record";
 import { Clock } from "../shared/clock";
 import { digest, requireKey, sameIntent } from "./idempotency";
-import { OrderRecord, createdOrder } from "./order.record";
+import {
+  OrderRecord,
+  createdOrder,
+  generateOrderReference,
+} from "./order.record";
 import { CustomerRecord } from "../customers/customer.record";
 import { ProductRecord } from "../catalogue/product.record";
 import { transaction } from "../db/transaction";
@@ -87,8 +90,26 @@ export class CreateOrderService {
               { session },
             );
         const now = this.clock.now();
+        let reference = "";
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const candidate = generateOrderReference();
+          const exists = await orders.findOne(
+            { _id: candidate },
+            { session, projection: { _id: 1 } },
+          );
+          if (!exists) {
+            reference = candidate;
+            break;
+          }
+        }
+        if (!reference)
+          throw new Problem(
+            503,
+            "RETRY_SAME_KEY",
+            "Could not allocate an order reference. Retry the original request and key.",
+          );
         const order: OrderRecord = {
-          _id: randomUUID(),
+          _id: reference,
           customerId: owner._id,
           creationKey: key,
           requestDigest,

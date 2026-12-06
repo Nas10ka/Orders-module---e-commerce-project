@@ -54,6 +54,7 @@ describe("US1 V5 review changes and creation replay", () => {
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 201]);
     expect(a.body).toEqual(b.body);
+    expect(a.body.reference).toMatch(/^\d{8}$/);
     expect(await h.db.collection("orders").countDocuments()).toBe(1);
     expect(
       (await place(h, { ...body, couponCode: "ALL10" }, "same")).body.code,
