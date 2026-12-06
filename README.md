@@ -31,6 +31,72 @@ The planning record documents a GB/IE VAT source lookup against [GOV.UK](https:/
 
 AI also drafted transaction boundaries, pricing assertions, application code and regression tests. The prompts “a payment arriving exactly at expiry” and “a refund retried after a lost response” became the executable V6 and V9 checks linked below. Automated verification and a live Compose walkthrough were executed by the coding agent. A separate human acceptance run has not been claimed.
 
+### Prompts for the specification, plan, and implementation
+
+The workflow used the assessment to define product behavior, resolved business gaps with the owner, and then translated the approved specification into a technical plan. The following prompts reconstruct that workflow from the saved artifacts; they are reusable examples, not verbatim copies of the original conversation.
+
+**1. Create the specification with `speckit-specify`.**
+
+```text
+$speckit-specify
+Read Full-Stack Engineering Assessment.pdf, especially sections 6–7, and
+create the Orders module feature specification. Cover catalogue browsing,
+basket review, customer-owned coupons, pricing and VAT, order creation,
+the ten-minute payment window, simulated payments and confirmation emails,
+order history, and full refunds. Define user stories, edge cases, testable
+requirements, and measurable acceptance criteria. Identify unclear business
+rules and ask for decisions before treating them as approved. Keep technology
+choices separate from product requirements.
+```
+
+The owner approved stock reservation at order creation, active coupon reuse across eligible orders, and order access scoped to the selected sample customer. The resulting [specification](specs/001-manage-orders/spec.md) records those decisions. The [planning inputs](specs/001-manage-orders/planning-inputs.md) record the stack and submission requirements.
+
+**2. Create the implementation plan with `speckit-plan`.**
+
+```text
+$speckit-plan
+Use specs/001-manage-orders/spec.md and planning-inputs.md to create the
+implementation plan. Use Node.js with TypeScript and NestJS, MongoDB,
+React with Tailwind CSS, and Zustand where screens need shared client state.
+Run the application locally with Docker Compose and persistent storage.
+Keep payments, refunds, and email delivery simulated.
+
+Define the architecture, data model, API contracts, transaction boundaries,
+and verification approach. Explain stock reservation and release, retries
+without duplicate orders or charges, browser-independent expiry, and durable
+confirmation delivery after restart. Walk through competing orders for the
+last unit, a payment arriving exactly at expiry, and a refund retried after
+a lost response. Include desktop and phone acceptance checks, a quickstart,
+and production-readiness notes. Keep cloud provisioning outside local scope.
+```
+
+Planning produced the [implementation plan](specs/001-manage-orders/plan.md), [research decisions](specs/001-manage-orders/research.md), [data model](specs/001-manage-orders/data-model.md), [API contract](specs/001-manage-orders/contracts/openapi.yaml), and [validation quickstart](specs/001-manage-orders/quickstart.md). These artifacts then informed the [implementation tasks](specs/001-manage-orders/tasks.md).
+
+**3. Implement the tasks with `speckit-implement`.**
+
+```text
+$speckit-implement
+Execute the tasks in specs/001-manage-orders/tasks.md using the approved
+specification, implementation plan, data model, and API contract. Check
+prerequisites and checklist status first. Follow task dependencies and mark
+implementation tasks complete only after their work and verification pass.
+
+Build the NestJS API, independent expiry and confirmation worker, React UI,
+and persistent MongoDB replica set using the planned Docker Compose setup.
+Preserve the approved pricing, stock, coupon, ownership, payment deadline,
+and refund rules. Keep payment, refund, and email integrations simulated.
+Make repeated initialization preserve existing orders and stock changes.
+
+Run the build, unit tests, integration tests against a real MongoDB replica
+set, and browser journeys at 360 px and 1280 px. Verify concurrency, retries,
+exact-deadline payment rejection, and worker recovery after restart. Fix
+failures before reporting completion. Record actual results and evidence,
+document startup and sample data in README.md, and report remaining limits
+without claiming unperformed human verification or production deployment.
+```
+
+The resulting implementation and recorded verification are described in [§8.5](#85-executed-validation) and [§8.7](#87-concrete-ai-examples-and-human-verification).
+
 ## §8.1. Prerequisites and startup
 
 See [HOWTORUN.md](HOWTORUN.md) for the `run-local.sh` quick start, complete manual local startup steps, sample customer walkthrough, and troubleshooting.
