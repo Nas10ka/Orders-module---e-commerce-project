@@ -4,6 +4,25 @@
 
 An existing sample customer can browse, edit a basket, review server-calculated prices, reserve stock, pay, find saved orders and request a full refund. Payments, refunds and email are local simulations. The email selector scopes every order operation; it is a demo identity selector.
 
+## Screenshots
+
+| Catalogue (desktop) | Checkout & price breakdown (desktop) |
+| --- | --- |
+| ![Catalogue desktop](evidence/catalogue-desktop-1280.png) | ![Checkout desktop](evidence/checkout-desktop-1280.png) |
+
+| Order detail & payment countdown (desktop) | Simulated confirmation mailbox (desktop) |
+| --- | --- |
+| ![Order detail awaiting payment desktop](evidence/awaiting-payment-desktop-1280.png) | ![Simulated mailbox desktop](evidence/mailbox-desktop-1280.png) |
+
+<details>
+<summary>More screenshots: refunded order detail &amp; mobile (360 px)</summary>
+
+| Refunded order detail (desktop) | Catalogue (360 px mobile) | Checkout (360 px mobile) | Simulated mailbox (360 px mobile) |
+| --- | --- | --- | --- |
+| ![Refunded order desktop](evidence/refunded-desktop-1280.png) | ![Catalogue mobile](evidence/catalogue-phone-360.png) | ![Checkout mobile](evidence/checkout-phone-360.png) | ![Mailbox mobile](evidence/mailbox-phone-360.png) |
+
+</details>
+
 ## §4. AI assistance and owner decisions
 
 AI helped identify three gaps in the assessment: stock reservation timing, coupon reuse and order ownership. The owner approved all three on 2026-12-05: reserve stock on creation for ten minutes; allow an active coupon on every eligible order; scope order access to the selected sample customer. These decisions are recorded in the [approved decisions](specs/001-manage-orders/spec.md#approved-decisions).
