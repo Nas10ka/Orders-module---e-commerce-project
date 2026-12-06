@@ -103,7 +103,7 @@ The checks container uses the locked dependencies and a matching Playwright Chro
 
 ### V1. Catalogue and customer
 
-Browse before selecting an email. Check product name, description, category, availability, backorder permission and prices. Select ` ALEX@EXAMPLE.TEST ` and verify the GB/GBP profile. Submit empty, malformed and unknown emails, an empty basket, unknown product IDs, and zero, negative or fractional quantities. An IE/EUR customer adding `gbp-only` sees the missing-price error. Use test-only profiles with an unsupported country and currency. Verify correction messages, retained basket, and zero orders or stock changes for each invalid request.
+Browse before selecting an email. Check product name, description, category, availability, backorder permission and prices. Select ` ALEX@EXAMPLE.TEST ` and verify the GB/GBP profile. Submit empty, malformed and unknown emails, an empty basket, unknown product IDs, and zero, negative or fractional quantities. For an IE/EUR customer (`cara@example.test`), `gbp-only` is hidden in the catalogue UI while direct API review/placement returns `422 PRICE_UNAVAILABLE`. Use test-only profiles with an unsupported country and currency. Verify correction messages, retained basket, and zero orders or stock changes for each invalid request.
 
 ### V2. Worked prices and rounding
 

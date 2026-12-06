@@ -103,6 +103,15 @@ test("Out-of-stock controls are disabled while backorderable items remain select
   harness,
 }) => {
   await page.goto("/");
+  await expect(
+    page.getByText("Backorder available", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Quantity for Wall shelf").fill("3");
+  await expect(
+    page.getByText("1 in stock · 2 backordered", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Quantity for Wall shelf").fill("0");
+
   await page
     .getByRole("button", { name: "Increase Desk lamp", exact: true })
     .click();
@@ -149,6 +158,35 @@ test("Out-of-stock controls are disabled while backorderable items remain select
   await expect(
     page.getByRole("button", { name: "Review order", exact: true }),
   ).toBeDisabled();
+  await noOverflow(page);
+});
+
+test("Catalogue hides items missing a price in the selected customer's currency", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "GBP-only keepsake", exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "alex@example.test", exact: true })
+    .click();
+  await expect(page.getByText("GB · GBP", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "GBP-only keepsake", exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "cara@example.test", exact: true })
+    .click();
+  await expect(page.getByText("IE · EUR", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Oak chair", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "GBP-only keepsake", exact: true }),
+  ).toHaveCount(0);
   await noOverflow(page);
 });
 

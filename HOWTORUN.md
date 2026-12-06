@@ -2,7 +2,7 @@
 
 ## Quick start with `run-local.sh`
 
-The launcher is named `run-local.sh` (not `run-local.hs`). It starts the complete application in Docker: MongoDB, the API, the background worker, and the React frontend.
+The launcher is named `run-local.sh`. It starts the complete application in Docker: MongoDB, the API, the background worker, and the React frontend.
 
 1. Install Docker with Docker Compose v2 or newer. Docker Desktop includes both.
 2. Start Docker and wait until its engine is ready.

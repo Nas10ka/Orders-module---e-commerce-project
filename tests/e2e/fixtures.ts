@@ -35,7 +35,12 @@ export const test = base.extend<{ harness: Harness }>({
       const response = await route.fetch({ url: url.toString() });
       await route.fulfill({ response });
     });
-    await use(page);
+    try {
+      await use(page);
+    } finally {
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+      if (!page.isClosed()) await page.close();
+    }
   },
 });
 export { expect };

@@ -57,7 +57,13 @@ export class Harness {
     await this.app.init();
   }
   async close() {
-    if (this.app) await this.app.close();
+    if (this.app) {
+      const server = this.app.getHttpServer?.() as
+        | { closeAllConnections?: () => void }
+        | undefined;
+      server?.closeAllConnections?.();
+      await this.app.close();
+    }
     if (this.db) await this.db.dropDatabase();
     if (this.client) await this.client.close();
   }

@@ -52,12 +52,16 @@ export function CheckoutPage() {
   }
   const basketEntries = Object.entries(quantities).filter(([, q]) => q > 0);
   const hasItems = basketEntries.length > 0;
-  const hasUnavailableStock = basketEntries.some(([id, q]) => {
+  const priceFor = (product?: Product) =>
+    currency === "EUR"
+      ? product?.priceList.eurMinor
+      : product?.priceList.gbpMinor;
+  const hasUnavailableItem = basketEntries.some(([id, q]) => {
     const product = products.find((p) => p.id === id);
+    if (!product) return false;
     return (
-      product !== undefined &&
-      !product.allowSellingWhenOutOfStock &&
-      q > product.inStock
+      priceFor(product) === undefined ||
+      (!product.allowSellingWhenOutOfStock && q > product.inStock)
     );
   });
   return (
@@ -73,14 +77,18 @@ export function CheckoutPage() {
           {basketEntries.map(([id, q]) => {
             const product = products.find((p) => p.id === id);
             const name = product?.name || id;
-            const price =
-              currency === "EUR"
-                ? product?.priceList.eurMinor
-                : product?.priceList.gbpMinor;
+            const price = priceFor(product);
+            const missingPrice = product !== undefined && price === undefined;
             const overStock =
               product !== undefined &&
               !product.allowSellingWhenOutOfStock &&
               q > product.inStock;
+            const backordered =
+              product !== undefined &&
+              product.allowSellingWhenOutOfStock &&
+              q > product.inStock
+                ? q - product.inStock
+                : 0;
             return (
               <div className="basket-item" key={id}>
                 <div>
@@ -90,21 +98,35 @@ export function CheckoutPage() {
                       ? "Unavailable in " + currency
                       : money(price, currency) + " each · excl. VAT"}
                   </p>
-                  {overStock && (
+                  {missingPrice && (
+                    <span className="status status-declined">
+                      Unavailable in {currency}
+                    </span>
+                  )}
+                  {!missingPrice && overStock && (
                     <span className="status status-declined">
                       {product.inStock === 0
                         ? "Out of stock"
                         : `Only ${product.inStock} left`}
                     </span>
                   )}
+                  {product && !missingPrice && backordered > 0 && (
+                    <p className="backorder-note">
+                      {product.inStock > 0
+                        ? `${product.inStock} in stock · ${backordered} backordered`
+                        : `${backordered} backordered`}
+                    </p>
+                  )}
                 </div>
                 <QuantityControl
                   name={name}
                   value={q}
                   max={
-                    product && !product.allowSellingWhenOutOfStock
-                      ? product.inStock
-                      : undefined
+                    missingPrice
+                      ? 0
+                      : product && !product.allowSellingWhenOutOfStock
+                        ? product.inStock
+                        : undefined
                   }
                   onChange={(n) => setQuantity(id, n)}
                 />
@@ -121,7 +143,7 @@ export function CheckoutPage() {
             <input value={coupon} onChange={(e) => setCoupon(e.target.value)} />
           </label>
           <button
-            disabled={busy || !hasItems || hasUnavailableStock}
+            disabled={busy || !hasItems || hasUnavailableItem}
             onClick={() => run()}
           >
             Review order
@@ -134,7 +156,7 @@ export function CheckoutPage() {
             <>
               <OrderBreakdown checkout={review.checkout} />
               <button
-                disabled={busy || !hasItems || hasUnavailableStock}
+                disabled={busy || !hasItems || hasUnavailableItem}
                 onClick={() => run(true)}
               >
                 Place order

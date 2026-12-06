@@ -17,18 +17,19 @@ export function CataloguePage() {
   const { email, epoch, quantities, setQuantity } = useDraft();
   const [products, setProducts] = useState<Product[]>([]),
     [error, setError] = useState(""),
-    [currency, setCurrency] = useState("GBP");
+    [customerCurrency, setCustomerCurrency] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     setError("");
     setProducts([]);
+    setCustomerCurrency(null);
     api<{ products: Product[]; customer: { orderCurrency: string } | null }>(
       "/catalogue",
     )
       .then((r) => {
         if (live) {
           setProducts(r.products);
-          setCurrency(r.customer?.orderCurrency || "GBP");
+          setCustomerCurrency(r.customer?.orderCurrency ?? null);
         }
       })
       .catch((e) => {
@@ -38,6 +39,12 @@ export function CataloguePage() {
       live = false;
     };
   }, [epoch, email]);
+  const currency = customerCurrency || "GBP";
+  const priceFor = (p: Product) =>
+    currency === "EUR" ? p.priceList.eurMinor : p.priceList.gbpMinor;
+  const visibleProducts = customerCurrency
+    ? products.filter((p) => priceFor(p) !== undefined)
+    : products;
   const count = Object.values(quantities).reduce(
     (sum, q) => sum + Math.max(0, q),
     0,
@@ -56,31 +63,40 @@ export function CataloguePage() {
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="catalogue">
-        {products.map((p) => {
-          const price =
-            currency === "EUR" ? p.priceList.eurMinor : p.priceList.gbpMinor;
+        {visibleProducts.map((p) => {
+          const price = priceFor(p);
+          const qty = quantities[p.id] || 0;
+          const backordered =
+            p.allowSellingWhenOutOfStock && qty > p.inStock
+              ? qty - p.inStock
+              : 0;
           return (
             <article key={p.id}>
               <div className="product-badges">
                 <span className="category">{p.category || "Collection"}</span>
-                <span
-                  className={
-                    "status status-" +
-                    (p.inStock > 1
-                      ? "paid"
+                <div className="status-row">
+                  <span
+                    className={
+                      "status status-" +
+                      (p.inStock > 1
+                        ? "paid"
+                        : p.inStock === 1
+                          ? "unpaid"
+                          : "expired")
+                    }
+                  >
+                    {p.inStock > 1
+                      ? "In stock"
                       : p.inStock === 1
-                        ? "unpaid"
-                        : "expired")
-                  }
-                >
-                  {p.inStock > 1
-                    ? "In stock"
-                    : p.inStock === 1
-                      ? "Low stock: 1 left"
-                      : p.allowSellingWhenOutOfStock
-                        ? "Backorder available"
-                        : "Out of stock"}
-                </span>
+                        ? "Low stock: 1 left"
+                        : p.allowSellingWhenOutOfStock
+                          ? "Backorder available"
+                          : "Out of stock"}
+                  </span>
+                  {p.inStock > 0 && p.allowSellingWhenOutOfStock && (
+                    <span className="status">Backorder available</span>
+                  )}
+                </div>
               </div>
               <h2>{p.name}</h2>
               <p>{p.shortDescription}</p>
@@ -100,11 +116,18 @@ export function CataloguePage() {
                   <span className="muted">Quantity</span>
                   <QuantityControl
                     name={p.name}
-                    value={quantities[p.id] || 0}
+                    value={qty}
                     max={p.allowSellingWhenOutOfStock ? undefined : p.inStock}
                     onChange={(q) => setQuantity(p.id, q)}
                   />
                 </div>
+                {backordered > 0 && (
+                  <p className="backorder-note">
+                    {p.inStock > 0
+                      ? `${p.inStock} in stock · ${backordered} backordered`
+                      : `${backordered} backordered`}
+                  </p>
+                )}
               </div>
             </article>
           );

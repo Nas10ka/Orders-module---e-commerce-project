@@ -80,7 +80,7 @@ FURN10 discounts furniture 10%; ALL10 discounts every category 10%; FREE100 disc
 | `token` | none | 5 / 5 | 20 | No |
 | `gbp-only` | none | 350 / missing | 2 | No |
 
-Prices exclude VAT. Missing currency prices block purchase; a listed zero is valid. Stock and counters change after use, so first-seed quantities are not reset on restart.
+Prices exclude VAT. Products without a price in the selected customer's currency are hidden in the catalogue UI and rejected on the API (`422 PRICE_UNAVAILABLE`); a listed zero is valid. Stock and counters change after use, so first-seed quantities are not reset on restart.
 
 ### API example and interrupted responses
 
