@@ -3,19 +3,27 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError, Review } from "../api/client";
 import { basket, useDraft } from "../state/checkout-draft";
 import { OrderBreakdown } from "../components/OrderBreakdown";
+import { QuantityControl } from "../components/QuantityControl";
+import { money } from "../components/OrderBreakdown";
 import { Product } from "./CataloguePage";
 export function CheckoutPage() {
   const { epoch, quantities, setQuantity, coupon, setCoupon } = useDraft(),
     navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]),
+    [currency, setCurrency] = useState("GBP"),
     [review, setReview] = useState<Review | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     setReview(null);
     setError("");
-    api<{ products: Product[] }>("/catalogue")
-      .then((r) => setProducts(r.products))
+    api<{ products: Product[]; customer: { orderCurrency: string } | null }>(
+      "/catalogue",
+    )
+      .then((r) => {
+        setProducts(r.products);
+        setCurrency(r.customer?.orderCurrency || "GBP");
+      })
       .catch(() => {});
   }, [epoch]);
   useEffect(() => {
@@ -49,42 +57,73 @@ export function CheckoutPage() {
         Available stock is reserved for ten minutes when you place your order.
       </p>
       <Link to="/">Continue shopping</Link>
-      <section aria-label="Edit basket">
-        <h2>Your basket</h2>
-        {Object.entries(quantities)
-          .filter(([, q]) => q > 0)
-          .map(([id, q]) => (
-            <label key={id}>
-              Quantity for {products.find((p) => p.id === id)?.name || id}
-              <input
-                aria-label={
-                  "Quantity for " +
-                  (products.find((p) => p.id === id)?.name || id)
-                }
-                type="number"
-                min="0"
-                value={q}
-                onChange={(e) => setQuantity(id, Number(e.target.value))}
-              />
-            </label>
-          ))}
-        <label>
-          Coupon code
-          <input value={coupon} onChange={(e) => setCoupon(e.target.value)} />
-        </label>
-        <button disabled={busy} onClick={() => run()}>
-          Review order
-        </button>
-      </section>
-      {error && <p role="alert">{error}</p>}
-      {review && (
-        <>
-          <OrderBreakdown checkout={review.checkout} />
-          <button disabled={busy} onClick={() => run(true)}>
-            Place order
+      <div className="checkout-layout">
+        <section className="panel" aria-label="Edit basket">
+          <h2>Your basket</h2>
+          {Object.entries(quantities)
+            .filter(([, q]) => q > 0)
+            .map(([id, q]) => {
+              const product = products.find((p) => p.id === id);
+              const name = product?.name || id;
+              const price =
+                currency === "EUR"
+                  ? product?.priceList.eurMinor
+                  : product?.priceList.gbpMinor;
+              return (
+                <div className="basket-item" key={id}>
+                  <div>
+                    <h3>{name}</h3>
+                    <p className="muted">
+                      {price === undefined
+                        ? "Unavailable in " + currency
+                        : money(price, currency) + " each · excl. VAT"}
+                    </p>
+                  </div>
+                  <QuantityControl
+                    name={name}
+                    value={q}
+                    onChange={(n) => setQuantity(id, n)}
+                  />
+                </div>
+              );
+            })}
+          {!Object.values(quantities).some((q) => q > 0) && (
+            <p className="muted">
+              Your basket is empty. Add items from the catalogue to get started.
+            </p>
+          )}
+          <label>
+            Coupon code
+            <input value={coupon} onChange={(e) => setCoupon(e.target.value)} />
+          </label>
+          <button disabled={busy} onClick={() => run()}>
+            Review order
           </button>
-        </>
-      )}
+        </section>
+        <aside className="review-panel panel">
+          <p className="eyebrow">Order summary</p>
+          {error && <p role="alert">{error}</p>}
+          {review ? (
+            <>
+              <OrderBreakdown checkout={review.checkout} />
+              <button disabled={busy} onClick={() => run(true)}>
+                Place order
+              </button>
+            </>
+          ) : (
+            <div className="summary-placeholder">
+              <h2>Every penny, accounted for.</h2>
+              <p>
+                Review your basket to see discounts, VAT and your final total
+                before placing an order.
+              </p>
+            </div>
+          )}
+          <p className="panel-note">
+            Test mode · No real payment will be taken.
+          </p>
+        </aside>
+      </div>
     </>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ApiError } from "../api/client";
+import { api } from "../api/client";
 import { useDraft } from "../state/checkout-draft";
 import { money } from "../components/OrderBreakdown";
+import { QuantityControl } from "../components/QuantityControl";
 export interface Product {
   id: string;
   name: string;
@@ -37,6 +38,10 @@ export function CataloguePage() {
       live = false;
     };
   }, [epoch, email]);
+  const count = Object.values(quantities).reduce(
+    (sum, q) => sum + Math.max(0, q),
+    0,
+  );
   return (
     <>
       <div className="heading">
@@ -56,34 +61,62 @@ export function CataloguePage() {
             currency === "EUR" ? p.priceList.eurMinor : p.priceList.gbpMinor;
           return (
             <article key={p.id}>
-              <p className="eyebrow">{p.category || "Collection"}</p>
+              <div className="product-badges">
+                <span className="category">{p.category || "Collection"}</span>
+                <span
+                  className={
+                    "status status-" +
+                    (p.inStock > 1
+                      ? "paid"
+                      : p.inStock === 1
+                        ? "unpaid"
+                        : "expired")
+                  }
+                >
+                  {p.inStock > 1
+                    ? "In stock"
+                    : p.inStock === 1
+                      ? "Low stock: 1 left"
+                      : p.allowSellingWhenOutOfStock
+                        ? "Backorder available"
+                        : "Out of stock"}
+                </span>
+              </div>
               <h2>{p.name}</h2>
               <p>{p.shortDescription}</p>
-              <p className="price">
-                {price === undefined
-                  ? "Unavailable in " + currency
-                  : money(price, currency)}{" "}
-                <small>excl. VAT</small>
-              </p>
-              <p>
-                {p.inStock} available
-                {p.allowSellingWhenOutOfStock ? " · Backorders welcome" : ""}
-              </p>
-              <label>
-                Quantity for {p.name}
-                <input
-                  aria-label={"Quantity for " + p.name}
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={quantities[p.id] || 0}
-                  onChange={(e) => setQuantity(p.id, Number(e.target.value))}
-                />
-              </label>
+              <div className="product-bottom">
+                <p className={price === undefined ? "muted" : "price"}>
+                  {price === undefined ? (
+                    <span className="status status-expired">
+                      {"Unavailable in " + currency}
+                    </span>
+                  ) : (
+                    <>
+                      {money(price, currency)} <small>excl. VAT</small>
+                    </>
+                  )}
+                </p>
+                <div className="quantity-row">
+                  <span className="muted">Quantity</span>
+                  <QuantityControl
+                    name={p.name}
+                    value={quantities[p.id] || 0}
+                    onChange={(q) => setQuantity(p.id, q)}
+                  />
+                </div>
+              </div>
             </article>
           );
         })}
       </div>
+      {count > 0 && (
+        <div className="basket-summary">
+          <strong>{count} items in basket</strong>
+          <Link className="button" to="/checkout">
+            Review basket
+          </Link>
+        </div>
+      )}
     </>
   );
 }

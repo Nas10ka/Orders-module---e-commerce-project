@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { useDraft } from "../state/checkout-draft";
 import { money } from "../components/OrderBreakdown";
+import { StatusPill } from "../components/StatusPill";
 interface Summary {
   reference: string;
   createdAt: string;
@@ -32,31 +33,47 @@ export function OrderHistoryPage() {
   }, [epoch]);
   return (
     <>
+      <p className="eyebrow">Transactions</p>
       <h1>Order history</h1>
       <p>Your saved purchases, newest first.</p>
       {error && <p role="alert">{error}</p>}
       {orders?.length === 0 && (
-        <>
-          <p>No orders yet.</p>
+        <div className="panel empty-state">
+          <span className="empty-icon" aria-hidden="true">
+            ≡
+          </span>
+          <h2>No orders yet.</h2>
+          <p>Your orders and payment activity will appear here.</p>
           <Link className="button" to="/">
             Browse catalogue
           </Link>
-        </>
+        </div>
       )}
       <div className="history">
         {orders?.map((o) => (
           <article key={o.reference}>
-            <p className="reference">
-              <strong>{o.reference}</strong>
-            </p>
-            <p>{o.createdAt}</p>
-            <p>
-              {money(o.totalMinor, o.currency)} {o.currency}
-            </p>
-            <p>
-              Order: {o.orderStatus} · Payment: {o.paymentStatus}
-            </p>
-            <Link to={"/orders/" + o.reference}>View order {o.reference}</Link>
+            <div className="history-main">
+              <p className="reference">
+                <strong>{o.reference}</strong>
+              </p>
+              <p className="muted">
+                {new Date(o.createdAt).toLocaleString("en-GB")}
+                <br />
+                <time dateTime={o.createdAt}>{o.createdAt}</time>
+              </p>
+              <div className="status-row">
+                <StatusPill status={o.orderStatus} prefix="Order: " />
+                <StatusPill status={o.paymentStatus} prefix="Payment: " />
+              </div>
+            </div>
+            <div className="history-amount">
+              <p className="price">
+                {money(o.totalMinor, o.currency)} <small>{o.currency}</small>
+              </p>
+              <Link className="view-order" to={"/orders/" + o.reference}>
+                View order {o.reference}
+              </Link>
+            </div>
           </article>
         ))}
       </div>

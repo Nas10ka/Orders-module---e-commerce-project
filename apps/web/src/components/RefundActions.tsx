@@ -29,7 +29,8 @@ export function RefundActions({
     }
   }
   return (
-    <section aria-label="Full refund">
+    <section className="panel simulation" aria-label="Full refund">
+      <p className="eyebrow">Sandbox simulation</p>
       <h2>Request a full refund</h2>
       <p>
         Refund {money(order.payment!.amountMinor, order.payment!.currency)} to
@@ -37,10 +38,18 @@ export function RefundActions({
       </p>
       {error && <p role="alert">{error}</p>}
       <div className="actions">
-        <button disabled={busy} onClick={() => refund("success")}>
+        <button
+          className="warning"
+          disabled={busy}
+          onClick={() => refund("success")}
+        >
           Refund full amount
         </button>
-        <button disabled={busy} onClick={() => refund("fail")}>
+        <button
+          className="secondary"
+          disabled={busy}
+          onClick={() => refund("fail")}
+        >
           Simulate failed refund
         </button>
       </div>

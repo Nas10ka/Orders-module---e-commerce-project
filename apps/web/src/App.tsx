@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
 import { api } from "./api/client";
 import { useDraft } from "./state/checkout-draft";
 import { CataloguePage } from "./pages/CataloguePage";
@@ -17,7 +11,11 @@ function Shell() {
     [input, setInput] = useState(email),
     [profile, setProfile] = useState(""),
     [error, setError] = useState("");
-  const navigate = useNavigate();
+  const quantities = useDraft((s) => s.quantities);
+  const count = Object.values(quantities).reduce(
+    (sum, q) => sum + Math.max(0, q),
+    0,
+  );
   useEffect(() => {
     setProfile("");
     setError("");
@@ -45,37 +43,79 @@ function Shell() {
     <>
       <header>
         <Link className="brand" to="/">
-          Orders<span> / local studio</span>
+          <span className="brand-mark" aria-hidden="true">
+            O
+          </span>{" "}
+          Orders <span className="test-badge">Test mode</span>
         </Link>
-        <nav>
-          <Link to="/">Catalogue</Link>
-          <Link to="/checkout">Checkout</Link>
-          <Link to="/orders">Order history</Link>
+        <nav aria-label="Main navigation">
+          <NavLink to="/" end>
+            Catalogue
+          </NavLink>
+          <span className="cart-link">
+            <NavLink to="/checkout">Checkout</NavLink>
+            <span
+              className="cart-count"
+              aria-label={`${count} items in basket`}
+            >
+              {count}
+            </span>
+          </span>
+          <NavLink to="/orders">Order history</NavLink>
         </nav>
       </header>
       <main>
-        <form
-          className="customer"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            selectEmail(input);
-          }}
-        >
-          <label>
-            Sample customer email
-            <input
-              type="text"
-              value={input}
-              placeholder="alex@example.test"
-              onChange={(e) => setInput(e.target.value)}
-            />
-          </label>
-          <button type="submit">Select customer</button>
-          <p>
-            {profile || "Browse freely. Select a sample customer to order."}
-          </p>
-        </form>
+        <section className="identity-bar" aria-label="Sandbox identity">
+          <div className="identity-heading">
+            <span className="eyebrow">Sandbox identity</span>
+            <span className="muted">Explore with a sample customer</span>
+          </div>
+          <form
+            className="customer"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              selectEmail(input);
+            }}
+          >
+            <label>
+              Sample customer email
+              <input
+                type="text"
+                value={input}
+                placeholder="alex@example.test"
+                onChange={(e) => setInput(e.target.value)}
+              />
+            </label>
+            <button type="submit">Select customer</button>
+            <p>
+              {profile ? (
+                <span className="status status-expired">{profile}</span>
+              ) : (
+                "Browse freely. Select a sample customer to order."
+              )}
+            </p>
+          </form>
+          <div className="quick-customers">
+            {["alex", "bea", "cara", "empty"].map((name) => {
+              const sample = name + "@example.test";
+              return (
+                <button
+                  type="button"
+                  className="chip"
+                  key={name}
+                  aria-pressed={email === sample}
+                  onClick={() => {
+                    setInput(sample);
+                    selectEmail(sample);
+                  }}
+                >
+                  {sample}
+                </button>
+              );
+            })}
+          </div>
+        </section>
         {error && <p role="alert">{error}</p>}
         <div key={epoch}>
           <Routes>
@@ -87,7 +127,10 @@ function Shell() {
           </Routes>
         </div>
       </main>
-      <footer>Local assessment · Simulated payments and refunds</footer>
+      <footer>
+        Sandbox environment · Simulated payments and refunds · No real money
+        moves
+      </footer>
     </>
   );
 }

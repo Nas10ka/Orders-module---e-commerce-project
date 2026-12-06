@@ -6,13 +6,13 @@ export const money = (amount: number, currency: string) =>
 export function OrderBreakdown({ checkout: c }: { checkout: Checkout }) {
   const currency = c.customer.orderCurrency;
   return (
-    <section aria-label="Order breakdown">
+    <section className="breakdown" aria-label="Order breakdown">
       <h2>Price breakdown</h2>
-      <p>
+      <p className="region-badge">
         {c.customer.deliveryCountry} · {currency} · VAT rate {c.vatRatePercent}%
       </p>
       {c.coupon && (
-        <p>
+        <p className="coupon-badge">
           Coupon {c.coupon.code} · {c.coupon.discountPercentage}%
         </p>
       )}
