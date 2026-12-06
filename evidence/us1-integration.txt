@@ -1,0 +1,21 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-b770b8f89a56 Creating
+ Container orders-module-checks-run-b770b8f89a56 Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=US1|Foundations
+
+Running one project: integration
+PASS integration apps/api/test/integration/checkout-contract.spec.ts
+PASS integration apps/api/test/integration/reservations.spec.ts
+PASS integration apps/api/test/integration/placement-replay.spec.ts
+PASS integration apps/api/test/integration/coupon-reuse.spec.ts
+PASS integration apps/api/test/integration/initialization.spec.ts
+
+Test Suites: 5 passed, 5 total
+Tests:       29 passed, 29 total
+Snapshots:   0 total
+Time:        5.783 s
+Ran all test suites with tests matching "US1|Foundations".

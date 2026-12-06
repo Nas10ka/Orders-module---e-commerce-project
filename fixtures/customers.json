@@ -1,0 +1,95 @@
+[
+  {
+    "_id": "alex",
+    "name": "Alex",
+    "email": "alex@example.test",
+    "emailKey": "alex@example.test",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 4,
+    "abandonedOrdersCount": 2,
+    "discountCoupons": [
+      {
+        "code": "FURN10",
+        "expired": false,
+        "discountPercentage": "10",
+        "category": "furniture"
+      },
+      {
+        "code": "ALL10",
+        "expired": false,
+        "discountPercentage": "10",
+        "category": null
+      },
+      {
+        "code": "FREE100",
+        "expired": false,
+        "discountPercentage": "100",
+        "category": null
+      },
+      {
+        "code": "OLD10",
+        "expired": true,
+        "discountPercentage": "10",
+        "category": null
+      },
+      {
+        "code": "ALEX5",
+        "expired": false,
+        "discountPercentage": "5",
+        "category": "electronics"
+      }
+    ],
+    "revision": 0
+  },
+  {
+    "_id": "bea",
+    "name": "Bea",
+    "email": "bea@example.test",
+    "emailKey": "bea@example.test",
+    "deliveryCountry": "IE",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      {
+        "code": "FURN10",
+        "expired": false,
+        "discountPercentage": "10",
+        "category": "furniture"
+      }
+    ],
+    "revision": 0
+  },
+  {
+    "_id": "cara",
+    "name": "Cara",
+    "email": "cara@example.test",
+    "emailKey": "cara@example.test",
+    "deliveryCountry": "IE",
+    "orderCurrency": "EUR",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [
+      {
+        "code": "FURN10",
+        "expired": false,
+        "discountPercentage": "10",
+        "category": "furniture"
+      }
+    ],
+    "revision": 0
+  },
+  {
+    "_id": "empty",
+    "name": "Empty",
+    "email": "empty@example.test",
+    "emailKey": "empty@example.test",
+    "deliveryCountry": "GB",
+    "orderCurrency": "GBP",
+    "completedOrdersCount": 0,
+    "abandonedOrdersCount": 0,
+    "discountCoupons": [],
+    "revision": 0
+  }
+]

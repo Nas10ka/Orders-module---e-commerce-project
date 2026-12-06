@@ -1,0 +1,24 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-3805c1e17bd7 Creating
+ Container orders-module-checks-run-3805c1e17bd7 Created
+
+> orders-module@1.0.0 test:unit
+> jest --config apps/api/jest.config.ts --selectProjects unit --runInBand
+
+Running one project: unit
+PASS unit apps/api/test/unit/pricing.spec.ts
+  US1 V2 exact line pricing
+    ✓ alex worked basket (5 ms)
+    ✓ bea worked basket (1 ms)
+    ✓ cara worked basket
+    ✓ half-up and duplicate aggregation (2 ms)
+    ✓ fractional exact percentage and overflow (7 ms)
+    ✓ listed zero price is valid; missing price remains unavailable (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.583 s
+Ran all test suites.

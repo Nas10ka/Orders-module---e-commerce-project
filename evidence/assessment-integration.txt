@@ -1,0 +1,18 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-207b3a168493 Creating
+ Container orders-module-checks-run-207b3a168493 Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=Assessment
+
+Running one project: integration
+PASS integration apps/api/test/integration/order-lifecycle.spec.ts
+PASS integration apps/api/test/integration/saved-checkout.spec.ts
+
+Test Suites: 12 skipped, 2 passed, 2 of 14 total
+Tests:       48 skipped, 6 passed, 54 total
+Snapshots:   0 total
+Time:        5.448 s
+Ran all test suites with tests matching "Assessment".

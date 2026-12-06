@@ -1,0 +1,85 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-fbfb2241a3bf Creating
+ Container orders-module-checks-run-fbfb2241a3bf Created
+
+Running 2 tests using 1 worker
+
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+  ✘  1 [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (545ms)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+  ✘  2 [desktop-1280] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (784ms)
+
+
+  1) [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('alert')
+    Expected: visible
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+        1) <p role="alert">Enter a valid sample customer email. Enter a vali…</p> aka getByText('Enter a valid sample customer').first()
+        2) <p role="alert">Enter a valid sample customer email. Enter a vali…</p> aka getByText('Enter a valid sample customer').nth(1)
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('alert')[22m
+
+
+      3 |  await page.goto('/');await page.getByLabel('Quantity for Oak chair').fill('1');
+      4 |  await page.getByLabel('Sample customer email').fill('invalid');await page.getByRole('button',{name:'Select customer',exact:true}).click();
+    > 5 |  await expect(page.getByRole('alert')).toBeVisible();await page.getByLabel('Sample customer email').fill('alex@example.test');await page.getByRole('button',{name:'Select customer',exact:true}).click();
+        |                                        ^
+      6 |  await expect(page.getByLabel('Quantity for Oak chair')).toHaveValue('1');await page.getByRole('link',{name:'Checkout',exact:true}).click();
+      7 |  await page.getByLabel('Quantity for Oak chair').fill('2');await page.getByLabel('Coupon code').fill('WRONG');await page.getByRole('button',{name:'Review order',exact:true}).click();await expect(page.getByRole('alert')).toBeVisible();await noOverflow(page);
+      8 |  await page.getByLabel('Coupon code').fill('FURN10');await page.getByRole('button',{name:'Review order',exact:true}).click();
+        at /app/tests/e2e/checkout.spec.ts:5:40
+
+    Error Context: test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [desktop-1280] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+
+    Error: locator.click: Error: strict mode violation: getByRole('link', { name: 'Checkout', exact: true }) resolved to 2 elements:
+        1) <a href="/checkout" data-discover="true">Checkout</a> aka getByRole('navigation').getByRole('link', { name: 'Checkout' })
+        2) <a class="button" href="/checkout" data-discover="true">Checkout</a> aka getByRole('main').getByRole('link', { name: 'Checkout' })
+
+    Call log:
+    [2m  - waiting for getByRole('link', { name: 'Checkout', exact: true })[22m
+
+
+      4 |  await page.getByLabel('Sample customer email').fill('invalid');await page.getByRole('button',{name:'Select customer',exact:true}).click();
+      5 |  await expect(page.getByRole('alert')).toBeVisible();await page.getByLabel('Sample customer email').fill('alex@example.test');await page.getByRole('button',{name:'Select customer',exact:true}).click();
+    > 6 |  await expect(page.getByLabel('Quantity for Oak chair')).toHaveValue('1');await page.getByRole('link',{name:'Checkout',exact:true}).click();
+        |                                                                                                                                     ^
+      7 |  await page.getByLabel('Quantity for Oak chair').fill('2');await page.getByLabel('Coupon code').fill('WRONG');await page.getByRole('button',{name:'Review order',exact:true}).click();await expect(page.getByRole('alert')).toBeVisible();await noOverflow(page);
+      8 |  await page.getByLabel('Coupon code').fill('FURN10');await page.getByRole('button',{name:'Review order',exact:true}).click();
+      9 |  await harness.db.collection('products').updateOne({_id:'chair' as never},{$set:{'priceList.gbpMinor':2100}});
+        at /app/tests/e2e/checkout.spec.ts:6:133
+
+    Error Context: test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-desktop-1280/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-desktop-1280/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-desktop-1280/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+    [desktop-1280] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+

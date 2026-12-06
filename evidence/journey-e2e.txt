@@ -1,0 +1,14 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-71491d8d0a5f Creating
+ Container orders-module-checks-run-71491d8d0a5f Created
+
+Running 2 tests using 1 worker
+
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+  ✓  1 [phone-360] › tests/e2e/order-journey.spec.ts:2:5 › V11 complete Orders journey with readable amounts and no horizontal scrolling (1.8s)
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+  ✓  2 [desktop-1280] › tests/e2e/order-journey.spec.ts:2:5 › V11 complete Orders journey with readable amounts and no horizontal scrolling (1.8s)
+
+  2 passed (6.1s)

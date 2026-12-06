@@ -1,0 +1,33 @@
+{
+  "name": "orders-module",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "api": "node apps/api/dist/main.js",
+    "worker": "node apps/api/dist/worker.js",
+    "init": "node apps/api/dist/db/init.js",
+    "test:unit": "jest --config apps/api/jest.config.ts --selectProjects unit --runInBand",
+    "test:integration": "jest --config apps/api/jest.config.ts --selectProjects integration --runInBand",
+    "test:e2e": "tsc -p apps/api/tsconfig.test.json && playwright test",
+    "dev:web": "npm run dev -w apps/web"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/jest": "30.0.0",
+    "@types/node": "24.10.1",
+    "@types/supertest": "6.0.3",
+    "jest": "30.5.2",
+    "supertest": "7.2.2",
+    "ts-jest": "29.4.15",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,222 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-6f560b7dd44c Creating
+ Container orders-module-checks-run-6f560b7dd44c Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=US2
+
+Running one project: integration
+FAIL integration apps/api/test/integration/confirmation-recovery.spec.ts
+  ● Test suite failed to run
+
+    [96mapps/api/test/integration/confirmation-recovery.spec.ts[0m:[93m3[0m:[93m34[0m - [91merror[0m[90m TS2307: [0mCannot find module '../../src/confirmations/claims.repository' or its corresponding type declarations.
+
+    [7m3[0m import { ClaimsRepository } from '../../src/confirmations/claims.repository';
+    [7m [0m [91m                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mapps/api/test/integration/confirmation-recovery.spec.ts[0m:[93m4[0m:[93m25[0m - [91merror[0m[90m TS2307: [0mCannot find module '../../src/confirmations/mailbox' or its corresponding type declarations.
+
+    [7m4[0m import { Mailbox } from '../../src/confirmations/mailbox';
+    [7m [0m [91m                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mapps/api/test/integration/confirmation-recovery.spec.ts[0m:[93m5[0m:[93m32[0m - [91merror[0m[90m TS2307: [0mCannot find module '../../src/confirmations/delivery.worker' or its corresponding type declarations.
+
+    [7m5[0m import { DeliveryWorker } from '../../src/confirmations/delivery.worker';
+    [7m [0m [91m                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+FAIL integration apps/api/test/integration/payment-deadline.spec.ts
+  ● US2 V6 locked payment deadlines › decision at 599999 ms
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+       7 |  test.each([599999,600000,600001])('decision at %i ms',async(ms)=>{
+       8 |   const o=await create(h,one());h.clock.advance(ms);const r=await financial(h,o.reference,'payments','success','boundary');
+    >  9 |   expect(r.status).toBe(ms<600000?200:409);
+         |                    ^
+      10 |   expect(await h.db.collection('attempts').countDocuments({outcome:'succeeded'})).toBe(ms<600000?1:0);
+      11 |   expect((await h.db.collection('products').findOne({_id:'lamp' as never}))!.inStock).toBe(ms<600000?0:1);
+      12 |   expect(await h.db.collection('confirmations').countDocuments()).toBe(ms<600000?1:0);
+
+      at apps/api/test/integration/payment-deadline.spec.ts:9:20
+
+  ● US2 V6 locked payment deadlines › decision at 600000 ms
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 404
+
+       7 |  test.each([599999,600000,600001])('decision at %i ms',async(ms)=>{
+       8 |   const o=await create(h,one());h.clock.advance(ms);const r=await financial(h,o.reference,'payments','success','boundary');
+    >  9 |   expect(r.status).toBe(ms<600000?200:409);
+         |                    ^
+      10 |   expect(await h.db.collection('attempts').countDocuments({outcome:'succeeded'})).toBe(ms<600000?1:0);
+      11 |   expect((await h.db.collection('products').findOne({_id:'lamp' as never}))!.inStock).toBe(ms<600000?0:1);
+      12 |   expect(await h.db.collection('confirmations').countDocuments()).toBe(ms<600000?1:0);
+
+      at apps/api/test/integration/payment-deadline.spec.ts:9:20
+
+  ● US2 V6 locked payment deadlines › decision at 600001 ms
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 404
+
+       7 |  test.each([599999,600000,600001])('decision at %i ms',async(ms)=>{
+       8 |   const o=await create(h,one());h.clock.advance(ms);const r=await financial(h,o.reference,'payments','success','boundary');
+    >  9 |   expect(r.status).toBe(ms<600000?200:409);
+         |                    ^
+      10 |   expect(await h.db.collection('attempts').countDocuments({outcome:'succeeded'})).toBe(ms<600000?1:0);
+      11 |   expect((await h.db.collection('products').findOne({_id:'lamp' as never}))!.inStock).toBe(ms<600000?0:1);
+      12 |   expect(await h.db.collection('confirmations').countDocuments()).toBe(ms<600000?1:0);
+
+      at apps/api/test/integration/payment-deadline.spec.ts:9:20
+
+  ● US2 V6 locked payment deadlines › minute-nine decline preserves deadline and hold, retry once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   200,
+    -   409,
+    +   404,
+    +   404,
+      ]
+
+      18 |   expect((await h.db.collection('orders').findOne({_id:o.reference}))!.expiresAt.toISOString()).toBe(o.expiresAt);
+      19 |   expect((await h.db.collection('products').findOne({_id:'lamp' as never}))!.inStock).toBe(0);
+    > 20 |   const results=await Promise.all([financial(h,o.reference),financial(h,o.reference)]);expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+         |                                                                                                                                ^
+      21 |   expect(await h.db.collection('attempts').countDocuments({outcome:'succeeded'})).toBe(1);
+      22 |  });
+      23 |  test('payment versus expiry at equality',async()=>{
+
+      at Object.<anonymous> (apps/api/test/integration/payment-deadline.spec.ts:20:128)
+
+  ● US2 V6 locked payment deadlines › payment versus expiry at equality
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ORDER_EXPIRED"
+    Received: "INVALID_REQUEST"
+
+      23 |  test('payment versus expiry at equality',async()=>{
+      24 |   const o=await create(h,one());h.clock.advance(600000);const [pay]=await Promise.all([financial(h,o.reference),h.app.get(ExpireOrderService).expire(o.reference)]);
+    > 25 |   expect(pay.body.code).toBe('ORDER_EXPIRED');expect((await h.db.collection('customers').findOne({_id:'alex' as never}))!.abandonedOrdersCount).toBe(3);
+         |                         ^
+      26 |  });
+      27 |  test('transient conflict retries the decision across deadline',async()=>{
+      28 |   const o=await create(h,one());h.clock.advance(599999);
+
+      at Object.<anonymous> (apps/api/test/integration/payment-deadline.spec.ts:25:25)
+
+  ● US2 V6 locked payment deadlines › transient conflict retries the decision across deadline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ORDER_EXPIRED"
+    Received: "INVALID_REQUEST"
+
+      29 |   const clock=h.app.get((await import('../../src/shared/clock')).Clock);const original=clock.now.bind(clock);let calls=0;
+      30 |   jest.spyOn(clock,'now').mockImplementation(()=>{if(calls++===0){h.clock.advance(1);const error=new MongoServerError({message:'forced transient conflict',code:112});error.addErrorLabel('TransientTransactionError');throw error;}return original();});
+    > 31 |   const result=await financial(h,o.reference);expect(result.body.code).toBe('ORDER_EXPIRED');expect(calls).toBeGreaterThan(1);expect(await h.db.collection('attempts').countDocuments()).toBe(0);
+         |                                                                        ^
+      32 |  });
+      33 | });
+      34 |
+
+      at Object.<anonymous> (apps/api/test/integration/payment-deadline.spec.ts:31:72)
+
+FAIL integration apps/api/test/integration/payment-contract.spec.ts
+  ● US2 V6 payment contract › saved detail, decline, retry, exact replay and mismatch
+
+    expected 200 "OK", got 404 "Not Found"
+
+       5 |  test('saved detail, decline, retry, exact replay and mismatch',async()=>{
+       6 |   const o=await create(h);const detail=()=>http(h).get('/api/orders/'+o.reference).set('X-Customer-Email',alex);
+    >  7 |   const initial=await detail().expect(200);expect(initial.headers['cache-control']).toBe('no-store');expect(initial.body).toMatchObject({checkout:o.checkout,paymentStatus:'unpaid',availableActions:['pay'],payment:null});
+         |                                ^
+       8 |   const decline=await financial(h,o.reference,'payments','decline','decline');expect(decline.status).toBe(200);expect(decline.body).toMatchObject({outcome:'declined',amountMinor:5518,currency:'GBP'});
+       9 |   expect((await detail()).body.lastPaymentAttempt.id).toBe(decline.body.id);
+      10 |   const paid=await financial(h,o.reference,'payments','success','paid');expect(paid.status).toBe(200);
+
+      at Object.<anonymous> (apps/api/test/integration/payment-contract.spec.ts:7:32)
+      ----
+      at Test._assertStatus (node_modules/supertest/lib/test.js:309:14)
+      at node_modules/supertest/lib/test.js:365:13
+      at Test._assertFunction (node_modules/supertest/lib/test.js:342:13)
+      at Test.assert (node_modules/supertest/lib/test.js:195:23)
+      at localAssert (node_modules/supertest/lib/test.js:138:14)
+      at Server.<anonymous> (node_modules/supertest/lib/test.js:152:11)
+
+  ● US2 V6 payment contract › foreign and missing responses are identical, including owned keys
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "code": "INVALID_REQUEST",
+    -   "message": "Cannot GET /api/orders/absent",
+    +   "message": "Cannot GET /api/orders/619f191e-7154-4fde-8f31-ab37412baad3",
+      }
+
+      21 |     const r=route?await financial(h,ref,'payments','success','owner-key',bea):await http(h).get('/api/orders/'+ref).set('X-Customer-Email',bea);
+      22 |     expect(r.status).toBe(404);responses.push(r.body);
+    > 23 |    }expect(responses[0]).toEqual(responses[1]);
+         |                          ^
+      24 |   }
+      25 |  });
+      26 |  test('zero total and strict financial input',async()=>{
+
+      at Object.<anonymous> (apps/api/test/integration/payment-contract.spec.ts:23:26)
+
+  ● US2 V6 payment contract › zero total and strict financial input
+
+    expected 400 "Bad Request", got 404 "Not Found"
+
+      26 |  test('zero total and strict financial input',async()=>{
+      27 |   const o=await create(h,{...one('chair'),couponCode:'FREE100'});
+    > 28 |   for(const body of [{},{simulate:'fail'},{simulate:'success',amountMinor:1},{simulate:'success',currency:'EUR'}])await http(h).post(`/api/orders/${o.reference}/payments`).set('X-Customer-Email',alex).set('Idempotency-Key','invalid').send(body).expect(400);
+         |                                                                                                                                                                                                                                                      ^
+      29 |   await http(h).post(`/api/orders/${o.reference}/payments`).set('X-Customer-Email',alex).send({simulate:'success'}).expect(400);
+      30 |   expect((await financial(h,o.reference)).body).toMatchObject({outcome:'succeeded',amountMinor:0});
+      31 |  });
+
+      at Object.<anonymous> (apps/api/test/integration/payment-contract.spec.ts:28:246)
+      ----
+      at Test._assertStatus (node_modules/supertest/lib/test.js:309:14)
+      at node_modules/supertest/lib/test.js:365:13
+      at Test._assertFunction (node_modules/supertest/lib/test.js:342:13)
+      at Test.assert (node_modules/supertest/lib/test.js:195:23)
+      at localAssert (node_modules/supertest/lib/test.js:138:14)
+      at Server.<anonymous> (node_modules/supertest/lib/test.js:152:11)
+
+PASS integration apps/api/test/integration/expiry-recovery.spec.ts
+  ● Console
+
+    console.log
+      V7 deadline expiry ms 1028
+
+      at Object.<anonymous> (apps/api/test/integration/expiry-recovery.spec.ts:14:11)
+
+    console.log
+      V7 recovery expiry ms 28
+
+      at Object.<anonymous> (apps/api/test/integration/expiry-recovery.spec.ts:20:11)
+
+
+Test Suites: 3 failed, 5 skipped, 1 passed, 4 of 9 total
+Tests:       9 failed, 29 skipped, 2 passed, 40 total
+Snapshots:   0 total
+Time:        6.063 s
+Ran all test suites with tests matching "US2".
+

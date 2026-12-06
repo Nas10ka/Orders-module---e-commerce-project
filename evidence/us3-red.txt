@@ -1,0 +1,120 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-71000a992c9d Creating
+ Container orders-module-checks-run-71000a992c9d Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=US3
+
+Running one project: integration
+FAIL integration apps/api/test/integration/refund-replay.spec.ts
+  ● US3 V9 lost refund response › failed retry, lost success reply, competing keys and money-only refund
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+       9 |   const pay=await financial(h,o.reference);const failed=await financial(h,o.reference,'refunds','fail','failed');
+      10 |   expect((await financial(h,o.reference,'refunds','fail','failed')).body).toEqual(failed.body);
+    > 11 |   const lost=await financial(h,o.reference,'refunds','success','lost');expect(lost.status).toBe(200);
+         |                                                                                            ^
+      12 |   await h.restart();const replay=await financial(h,o.reference,'refunds','success','lost');expect(replay.body).toEqual(lost.body);expect(replay.body).toMatchObject({amountMinor:5518,paymentId:pay.body.id});
+      13 |   expect((await financial(h,o.reference,'refunds','fail','lost')).body.code).toBe('IDEMPOTENCY_MISMATCH');
+      14 |   expect((await financial(h,o.reference,'refunds')).body.code).toBe('ORDER_NOT_REFUNDABLE');
+
+      at Object.<anonymous> (apps/api/test/integration/refund-replay.spec.ts:11:92)
+
+  ● US3 V9 lost refund response › fresh competing refunds succeed once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   200,
+    -   409,
+    +   404,
+    +   404,
+      ]
+
+      19 |  });
+      20 |  test('fresh competing refunds succeed once',async()=>{
+    > 21 |   const o=await create(h);await financial(h,o.reference);const results=await Promise.all([financial(h,o.reference,'refunds'),financial(h,o.reference,'refunds')]);expect(results.map(r=>r.status).sort()).toEqual([200,409]);
+         |                                                                                                                                                                                                           ^
+      22 |   expect(await h.db.collection('attempts').countDocuments({kind:'refund',outcome:'succeeded'})).toBe(1);
+      23 |  });
+      24 |  test('unpaid, expired and partial refunds reject',async()=>{
+
+      at Object.<anonymous> (apps/api/test/integration/refund-replay.spec.ts:21:203)
+
+  ● US3 V9 lost refund response › unpaid, expired and partial refunds reject
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ORDER_NOT_REFUNDABLE"
+    Received: "INVALID_REQUEST"
+
+      23 |  });
+      24 |  test('unpaid, expired and partial refunds reject',async()=>{
+    > 25 |   const o=await create(h);expect((await financial(h,o.reference,'refunds')).body.code).toBe('ORDER_NOT_REFUNDABLE');
+         |                                                                                        ^
+      26 |   h.clock.advance(600000);expect((await financial(h,o.reference,'refunds')).body.code).toBe('ORDER_NOT_REFUNDABLE');
+      27 |   await financial(h,o.reference,'payments');expect((await financial(h,o.reference,'refunds')).body.code).toBe('ORDER_NOT_REFUNDABLE');
+      28 |  });
+
+      at Object.<anonymous> (apps/api/test/integration/refund-replay.spec.ts:25:88)
+
+FAIL integration apps/api/test/integration/order-scope.spec.ts
+  ● US3 V10 selected customer scope and stable ordering › equal-date ties, states, saved details and foreign references
+
+    expected 200 "OK", got 404 "Not Found"
+
+       7 |   const a=await create(h,one('chair'));const b=await create(h,one('chair'));const foreign=await create(h,one('chair'),bea);
+       8 |   await financial(h,a.reference);await financial(h,a.reference,'refunds');h.clock.advance(600000);await h.app.get(ExpireOrderService).expire(b.reference);
+    >  9 |   const list=await http(h).get('/api/orders').set('X-Customer-Email',alex).expect(200);expect(list.body.orders.map((o:{reference:string})=>o.reference)).toEqual([a.reference,b.reference].sort().reverse());
+         |                                                                            ^
+      10 |   expect(list.body.orders.map((o:{orderStatus:string})=>o.orderStatus).sort()).toEqual(['expired','refunded']);
+      11 |   const before=await h.db.collection('attempts').countDocuments();
+      12 |   for(const kind of ['detail','payments','refunds']){
+
+      at Object.<anonymous> (apps/api/test/integration/order-scope.spec.ts:9:76)
+      ----
+      at Test._assertStatus (node_modules/supertest/lib/test.js:309:14)
+      at node_modules/supertest/lib/test.js:365:13
+      at Test._assertFunction (node_modules/supertest/lib/test.js:342:13)
+      at Test.assert (node_modules/supertest/lib/test.js:195:23)
+      at localAssert (node_modules/supertest/lib/test.js:138:14)
+      at Server.<anonymous> (node_modules/supertest/lib/test.js:152:11)
+
+FAIL integration apps/api/test/integration/history-refund-contract.spec.ts
+  ● US3 V9 refund and history contract › empty and scoped history, strict refund shape and full amount
+
+    expected 200 "OK", got 404 "Not Found"
+
+      4 |  let h:Harness;beforeEach(async()=>{h=await new Harness().start();});afterEach(async()=>h.close());
+      5 |  test('empty and scoped history, strict refund shape and full amount',async()=>{
+    > 6 |   const empty=await http(h).get('/api/orders').set('X-Customer-Email',alex).expect(200);expect(empty.body).toEqual({orders:[]});expect(empty.headers['cache-control']).toBe('no-store');
+        |                                                                             ^
+      7 |   const o=await create(h);const pay=await financial(h,o.reference);
+      8 |   const history=await http(h).get('/api/orders').set('X-Customer-Email',alex).expect(200);expect(history.body.orders[0]).toMatchObject({reference:o.reference,totalMinor:5518,currency:'GBP',orderStatus:'confirmed',paymentStatus:'paid'});
+      9 |   expect((await http(h).get('/api/orders').set('X-Customer-Email',bea)).body.orders).toEqual([]);
+
+      at Object.<anonymous> (apps/api/test/integration/history-refund-contract.spec.ts:6:77)
+      ----
+      at Test._assertStatus (node_modules/supertest/lib/test.js:309:14)
+      at node_modules/supertest/lib/test.js:365:13
+      at Test._assertFunction (node_modules/supertest/lib/test.js:342:13)
+      at Test.assert (node_modules/supertest/lib/test.js:195:23)
+      at localAssert (node_modules/supertest/lib/test.js:138:14)
+      at Server.<anonymous> (node_modules/supertest/lib/test.js:152:11)
+
+
+Test Suites: 3 failed, 9 skipped, 3 of 12 total
+Tests:       5 failed, 43 skipped, 48 total
+Snapshots:   0 total
+Time:        4.632 s
+Ran all test suites with tests matching "US3".
+

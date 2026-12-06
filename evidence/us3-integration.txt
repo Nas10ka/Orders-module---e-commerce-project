@@ -1,0 +1,19 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-3a18575fb791 Creating
+ Container orders-module-checks-run-3a18575fb791 Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=US3
+
+Running one project: integration
+PASS integration apps/api/test/integration/refund-replay.spec.ts
+PASS integration apps/api/test/integration/order-scope.spec.ts
+PASS integration apps/api/test/integration/history-refund-contract.spec.ts
+
+Test Suites: 9 skipped, 3 passed, 3 of 12 total
+Tests:       43 skipped, 5 passed, 48 total
+Snapshots:   0 total
+Time:        5.181 s
+Ran all test suites with tests matching "US3".

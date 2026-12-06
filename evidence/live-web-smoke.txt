@@ -1,0 +1,6 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-952b75908c29 Creating
+ Container orders-module-checks-run-952b75908c29 Created
+Live Compose web catalogue rendered in Chromium

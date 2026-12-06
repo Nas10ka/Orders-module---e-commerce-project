@@ -1,0 +1,20 @@
+npm notice run orders-module@1.0.0 test:unit
+npm notice run jest --config apps/api/jest.config.ts --selectProjects unit --runInBand --testNamePattern=US1
+Running one project: unit
+FAIL unit apps/api/test/unit/pricing.spec.ts
+  ● Test suite failed to run
+
+    [96mapps/api/test/unit/pricing.spec.ts[0m:[93m1[0m:[93m31[0m - [91merror[0m[90m TS2307: [0mCannot find module '../../src/checkout/pricing' or its corresponding type declarations.
+
+    [7m1[0m import { priceCheckout } from '../../src/checkout/pricing';
+    [7m [0m [91m                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    [96mapps/api/test/unit/pricing.spec.ts[0m:[93m12[0m:[93m26[0m - [91merror[0m[90m TS7006: [0mParameter 'l' implicitly has an 'any' type.
+
+    [7m12[0m     expect(out.lines.map(l=>l.vatMinor)).toEqual([lineVat, id==='alex'?200:230]);
+    [7m  [0m [91m                         ~[0m
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        1.458 s
+Ran all test suites with tests matching "US1".

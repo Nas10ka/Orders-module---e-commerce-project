@@ -1,0 +1,34 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-0f4c04e1770a Creating
+ Container orders-module-checks-run-0f4c04e1770a Created
+
+> orders-module@1.0.0 test:e2e
+> playwright test --grep US1
+
+SyntaxError: /app/apps/api/src/checkout/reviews.controller.ts: Decorators cannot be used to decorate parameters. (8:14)
+
+   6 |  constructor(private readonly scope:CustomerScope,private readonly reviews:ReviewService){}
+   7 |  @Post() @HttpCode(200)
+>  8 |  async review(@Headers('x-customer-email') email:unknown,@Body() body:unknown){return this.reviews.review(await this.scope.resolve(email),body);}
+     |               ^
+   9 | }
+  10 |
+
+   at checkout.spec.ts:8
+
+   6 |  await expect(page.getByLabel('Quantity for Oak chair')).toHaveValue('1');await page.getByRole('link',{name:'Checkout',exact:true}).click();
+   7 |  await page.getByLabel('Quantity for Oak chair').fill('2');await page.getByLabel('Coupon code').fill('WRONG');await page.getByRole('button',{name:'Review order',exact:true}).click();await expect(page.getByRole('alert')).toBeVisible();await noOverflow(page);
+>  8 |  await page.getByLabel('Coupon code').fill('FURN10');await page.getByRole('button',{name:'Review order',exact:true}).click();
+     |              ^
+   9 |  await harness.db.collection('products').updateOne({_id:'chair' as never},{$set:{'priceList.gbpMinor':2100}});
+  10 |  await page.getByRole('button',{name:'Place order',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Review changed');expect(await harness.db.collection('orders').countDocuments()).toBe(0);
+  11 |  // Abort only the committed response. The second click must retain the placement body and key.
+    at Object.<anonymous> (/app/apps/api/src/app.module.ts:5:1)
+    at Object.<anonymous> (/app/apps/api/test/support/replica-set.ts:6:1)
+    at Object.<anonymous> (/app/tests/e2e/fixtures.ts:2:1)
+    at Object.<anonymous> (/app/tests/e2e/checkout.spec.ts:1:1)
+Error: No tests found
+
+

@@ -1,0 +1,17 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-aba72401dd69 Creating
+ Container orders-module-checks-run-aba72401dd69 Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=acknowledgement
+
+Running one project: integration
+PASS integration apps/api/test/integration/transaction-recovery.spec.ts
+
+Test Suites: 14 skipped, 1 passed, 1 of 15 total
+Tests:       54 skipped, 2 passed, 56 total
+Snapshots:   0 total
+Time:        4.523 s
+Ran all test suites with tests matching "acknowledgement".

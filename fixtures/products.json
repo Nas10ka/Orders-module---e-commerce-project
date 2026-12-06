@@ -1,0 +1,79 @@
+[
+  {
+    "_id": "chair",
+    "name": "Oak chair",
+    "shortDescription": "Oak chair from our sample collection.",
+    "category": "furniture",
+    "inStock": 30,
+    "allowSellingWhenOutOfStock": false,
+    "priceList": {
+      "gbpMinor": 1999,
+      "eurMinor": 1999
+    },
+    "revision": 0
+  },
+  {
+    "_id": "radio",
+    "name": "Pocket radio",
+    "shortDescription": "Pocket radio from our sample collection.",
+    "category": "electronics",
+    "inStock": 20,
+    "allowSellingWhenOutOfStock": false,
+    "priceList": {
+      "gbpMinor": 1000,
+      "eurMinor": 1000
+    },
+    "revision": 0
+  },
+  {
+    "_id": "lamp",
+    "name": "Desk lamp",
+    "shortDescription": "Desk lamp from our sample collection.",
+    "category": "electronics",
+    "inStock": 1,
+    "allowSellingWhenOutOfStock": false,
+    "priceList": {
+      "gbpMinor": 1000,
+      "eurMinor": 1000
+    },
+    "revision": 0
+  },
+  {
+    "_id": "shelf",
+    "name": "Wall shelf",
+    "shortDescription": "Wall shelf from our sample collection.",
+    "category": "furniture",
+    "inStock": 1,
+    "allowSellingWhenOutOfStock": true,
+    "priceList": {
+      "gbpMinor": 1200,
+      "eurMinor": 1200
+    },
+    "revision": 0
+  },
+  {
+    "_id": "token",
+    "name": "Five-pence token",
+    "shortDescription": "Five-pence token from our sample collection.",
+    "category": null,
+    "inStock": 20,
+    "allowSellingWhenOutOfStock": false,
+    "priceList": {
+      "gbpMinor": 5,
+      "eurMinor": 5
+    },
+    "revision": 0
+  },
+  {
+    "_id": "gbp-only",
+    "name": "GBP-only keepsake",
+    "shortDescription": "GBP-only keepsake from our sample collection.",
+    "category": null,
+    "inStock": 2,
+    "allowSellingWhenOutOfStock": false,
+    "priceList": {
+      "gbpMinor": 350
+    },
+    "revision": 0
+  }
+]

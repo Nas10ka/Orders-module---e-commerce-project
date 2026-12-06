@@ -1,0 +1,28 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-ed404cd51272 Creating
+ Container orders-module-checks-run-ed404cd51272 Created
+
+Running 6 tests using 1 worker
+
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+Browser console: Failed to load resource: the server responded with a status of 409 (Conflict)
+Browser console: Failed to load resource: net::ERR_FAILED
+  ✓  1 [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (1.6s)
+  ✓  2 [phone-360] › tests/e2e/history-refund.spec.ts:2:5 › US3 scoped history, failed refund retry and empty state (2.0s)
+  ✓  3 [phone-360] › tests/e2e/payment.spec.ts:2:5 › US2 direct detail, decline, retry and expired actions (1.2s)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+Browser console: Failed to load resource: the server responded with a status of 409 (Conflict)
+Browser console: Failed to load resource: net::ERR_FAILED
+  ✓  4 [desktop-1280] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (1.5s)
+  ✓  5 [desktop-1280] › tests/e2e/history-refund.spec.ts:2:5 › US3 scoped history, failed refund retry and empty state (1.8s)
+  ✓  6 [desktop-1280] › tests/e2e/payment.spec.ts:2:5 › US2 direct detail, decline, retry and expired actions (1.0s)
+
+  6 passed (11.7s)

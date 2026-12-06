@@ -1,0 +1,38 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-0d31ba953074 Creating
+ Container orders-module-checks-run-0d31ba953074 Created
+v24.23.0
+11.21.3
+Version 1.58.2
+orders-module@1.0.0 /app
++-- @orders/api@1.0.0 -> ./apps/api
+| +-- @nestjs/common@11.2.12
+| +-- @nestjs/core@11.2.12
+| +-- @nestjs/platform-express@11.2.12
+| +-- mongodb@6.21.0
+| +-- reflect-metadata@0.2.2
+| `-- rxjs@7.8.2
++-- @orders/web@1.0.0 -> ./apps/web
+| +-- @tailwindcss/vite@4.1.17
+| +-- @types/react-dom@19.2.3
+| +-- @types/react@19.2.7
+| +-- @vitejs/plugin-react@5.1.1
+| +-- react-dom@19.2.0
+| +-- react-router-dom@7.18.7
+| +-- react@19.2.0
+| +-- tailwindcss@4.1.17
+| +-- vite@7.3.8
+| `-- zustand@5.0.8
++-- @playwright/test@1.58.2
++-- @types/jest@30.0.0
++-- @types/node@24.10.1
++-- @types/supertest@6.0.3
++-- jest@30.5.2
++-- supertest@7.2.2
++-- ts-jest@29.4.15
++-- ts-node@10.9.2
+`-- typescript@5.9.3
+
+8.0.38

@@ -1,0 +1,81 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: [mongod, --replSet, rs0, --bind_ip_all]
+    volumes: [orders-data:/data/db]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand({ping:1}).ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  init:
+    build: .
+    command: npm run init
+    environment: &database
+      MONGODB_URI: mongodb://mongo:27017/orders?replicaSet=rs0
+    depends_on:
+      mongo: { condition: service_healthy }
+  api:
+    build: .
+    command: npm run api
+    environment: *database
+    ports: [127.0.0.1:3000:3000]
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  worker:
+    build: .
+    command: npm run worker
+    environment:
+      <<: *database
+      MAILBOX_MODE: ${MAILBOX_MODE:-deliver}
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "const fs=require('fs');process.exit(Date.now()-fs.statSync('/tmp/orders-worker-ready').mtimeMs<5000?0:1)",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    command: npm run dev:web
+    environment:
+      API_PROXY: http://api:3000
+    ports: [127.0.0.1:5173:5173]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://localhost:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  checks:
+    build: .
+    volumes: [./evidence:/app/evidence]
+    environment: *database
+    depends_on:
+      mongo: { condition: service_healthy }
+volumes:
+  orders-data:

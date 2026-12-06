@@ -1,0 +1,150 @@
+{
+  "review": {
+    "reviewToken": "v1:1b2d017411d16a849a01455ee49debee6ddcd7fbfefc90bbffe9971a29a5c810",
+    "checkout": {
+      "customer": {
+        "email": "alex@example.test",
+        "deliveryCountry": "GB",
+        "orderCurrency": "GBP"
+      },
+      "coupon": {
+        "code": "FURN10",
+        "discountPercentage": "10",
+        "category": "furniture"
+      },
+      "vatRatePercent": 20,
+      "lines": [
+        {
+          "productId": "chair",
+          "name": "Oak chair",
+          "shortDescription": "Oak chair from our sample collection.",
+          "category": "furniture",
+          "quantity": 2,
+          "reservedQuantity": 2,
+          "backorderedQuantity": 0,
+          "unitPriceMinor": 1999,
+          "subtotalMinor": 3998,
+          "discountMinor": 400,
+          "vatMinor": 720,
+          "totalMinor": 4318
+        },
+        {
+          "productId": "radio",
+          "name": "Pocket radio",
+          "shortDescription": "Pocket radio from our sample collection.",
+          "category": "electronics",
+          "quantity": 1,
+          "reservedQuantity": 1,
+          "backorderedQuantity": 0,
+          "unitPriceMinor": 1000,
+          "subtotalMinor": 1000,
+          "discountMinor": 0,
+          "vatMinor": 200,
+          "totalMinor": 1200
+        }
+      ],
+      "subtotalMinor": 4998,
+      "discountMinor": 400,
+      "vatMinor": 920,
+      "totalMinor": 5518
+    }
+  },
+  "input": {
+    "items": [
+      {
+        "productId": "chair",
+        "quantity": 2
+      },
+      {
+        "productId": "radio",
+        "quantity": 1
+      }
+    ],
+    "couponCode": "FURN10",
+    "reviewToken": "v1:1b2d017411d16a849a01455ee49debee6ddcd7fbfefc90bbffe9971a29a5c810"
+  },
+  "creationKey": "5a4450b4-9392-40a2-9aab-013795f6b00f",
+  "order": {
+    "reference": "eb42d8fb-c4b4-4b8c-9f72-2b5026cf8faa",
+    "createdAt": "2026-12-06T10:35:03.021Z",
+    "expiresAt": "2026-12-06T10:45:03.021Z"
+  },
+  "seedDigest": "b1af79374e44c78b7650a7604f1eeb7b7b84344265b9698fdad901efc0b90cdc",
+  "startedAt": "2026-12-06T10:35:03.039Z",
+  "insertOnlyVerified": true,
+  "payment": {
+    "id": "fe53afa5-a522-4a2e-9267-ade572ce860d",
+    "orderReference": "eb42d8fb-c4b4-4b8c-9f72-2b5026cf8faa",
+    "outcome": "succeeded",
+    "amountMinor": 5518,
+    "currency": "GBP",
+    "recordedAt": "2026-12-06T10:35:22.626Z"
+  },
+  "refundKey": "4ffc31de-afb7-4897-92ed-ec1897ff3e20",
+  "refund": {
+    "id": "0f51126a-9cdd-412d-aa62-dbf8c81dc11f",
+    "orderReference": "eb42d8fb-c4b4-4b8c-9f72-2b5026cf8faa",
+    "outcome": "succeeded",
+    "amountMinor": 5518,
+    "currency": "GBP",
+    "recordedAt": "2026-12-06T10:35:22.646Z",
+    "paymentId": "fe53afa5-a522-4a2e-9267-ade572ce860d"
+  },
+  "recoveryStartedAt": 1796553339300,
+  "deliveryRecoveryMs": 9213,
+  "receipt": {
+    "_id": "eb42d8fb-c4b4-4b8c-9f72-2b5026cf8faa",
+    "checkout": {
+      "customer": {
+        "email": "alex@example.test",
+        "deliveryCountry": "GB",
+        "orderCurrency": "GBP"
+      },
+      "coupon": {
+        "code": "FURN10",
+        "discountPercentage": "10",
+        "category": "furniture"
+      },
+      "vatRatePercent": 20,
+      "lines": [
+        {
+          "productId": "chair",
+          "name": "Oak chair",
+          "shortDescription": "Oak chair from our sample collection.",
+          "category": "furniture",
+          "quantity": 2,
+          "reservedQuantity": 2,
+          "backorderedQuantity": 0,
+          "unitPriceMinor": 1999,
+          "subtotalMinor": 3998,
+          "discountMinor": 400,
+          "vatMinor": 720,
+          "totalMinor": 4318
+        },
+        {
+          "productId": "radio",
+          "name": "Pocket radio",
+          "shortDescription": "Pocket radio from our sample collection.",
+          "category": "electronics",
+          "quantity": 1,
+          "reservedQuantity": 1,
+          "backorderedQuantity": 0,
+          "unitPriceMinor": 1000,
+          "subtotalMinor": 1000,
+          "discountMinor": 0,
+          "vatMinor": 200,
+          "totalMinor": 1200
+        }
+      ],
+      "subtotalMinor": 4998,
+      "discountMinor": 400,
+      "vatMinor": 920,
+      "totalMinor": 5518
+    },
+    "deliveredAt": "2026-12-06T10:35:48.513Z",
+    "paidAt": "2026-12-06T10:35:22.626Z",
+    "paymentId": "fe53afa5-a522-4a2e-9267-ade572ce860d",
+    "recipient": "alex@example.test"
+  },
+  "completedAt": "2026-12-06T10:35:48.662Z"
+}

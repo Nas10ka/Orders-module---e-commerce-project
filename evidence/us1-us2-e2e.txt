@@ -1,0 +1,61 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-e08fc2a9c518 Creating
+ Container orders-module-checks-run-e08fc2a9c518 Created
+
+Running 4 tests using 1 worker
+
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+  ✘  1 [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (6.1s)
+  ✓  2 [phone-360] › tests/e2e/payment.spec.ts:2:5 › US2 direct detail, decline, retry and expired actions (1.3s)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 400 (Bad Request)
+Browser console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+Browser console: Failed to load resource: the server responded with a status of 409 (Conflict)
+Browser console: Failed to load resource: net::ERR_FAILED
+  ✓  3 [desktop-1280] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply (1.3s)
+  ✓  4 [desktop-1280] › tests/e2e/payment.spec.ts:2:5 › US2 direct detail, decline, retry and expired actions (1.1s)
+
+
+  1) [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: getByRole('alert')
+    Expected substring: [32m"Review changed"[39m
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toContainText" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('alert')[22m
+
+
+       8 |  await page.getByLabel('Coupon code').fill('FURN10');await page.getByRole('button',{name:'Review order',exact:true}).click();
+       9 |  await harness.db.collection('products').updateOne({_id:'chair' as never},{$set:{'priceList.gbpMinor':2100}});
+    > 10 |  await page.getByRole('button',{name:'Place order',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Review changed');expect(await harness.db.collection('orders').countDocuments()).toBe(0);
+         |                                                                                                               ^
+      11 |  // Abort only the committed response. The second click must retain the placement body and key.
+      12 |  let lost=false;await page.route('**/api/orders',async route=>{
+      13 |    if(route.request().method()!=='POST'||lost){await route.fallback();return;}
+        at /app/tests/e2e/checkout.spec.ts:10:111
+
+    Error Context: test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/checkout-US1-checkout-corr-5cc7e-on-and-lost-placement-reply-phone-360/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [phone-360] › tests/e2e/checkout.spec.ts:2:5 › US1 checkout corrections, both editors, reconfirmation and lost placement reply
+  3 passed (13.1s)
+

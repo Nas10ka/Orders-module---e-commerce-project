@@ -1,0 +1,39 @@
+ Container orders-module-mongo-1 Running
+ Container orders-module-mongo-1 Waiting
+ Container orders-module-mongo-1 Healthy
+ Container orders-module-checks-run-0ac209823b68 Creating
+ Container orders-module-checks-run-0ac209823b68 Created
+
+> orders-module@1.0.0 test:integration
+> jest --config apps/api/jest.config.ts --selectProjects integration --runInBand --testNamePattern=US2
+
+Running one project: integration
+PASS integration apps/api/test/integration/confirmation-recovery.spec.ts
+  ● Console
+
+    console.log
+      V8 recovery delivery ms 30
+
+      at Object.<anonymous> (apps/api/test/integration/confirmation-recovery.spec.ts:17:109)
+
+PASS integration apps/api/test/integration/payment-deadline.spec.ts (253.481 s)
+PASS integration apps/api/test/integration/payment-contract.spec.ts
+PASS integration apps/api/test/integration/expiry-recovery.spec.ts
+  ● Console
+
+    console.log
+      V7 deadline expiry ms 1017
+
+      at Object.<anonymous> (apps/api/test/integration/expiry-recovery.spec.ts:14:11)
+
+    console.log
+      V7 recovery expiry ms 28
+
+      at Object.<anonymous> (apps/api/test/integration/expiry-recovery.spec.ts:20:11)
+
+
+Test Suites: 5 skipped, 4 passed, 4 of 9 total
+Tests:       29 skipped, 14 passed, 43 total
+Snapshots:   0 total
+Time:        259.427 s
+Ran all test suites with tests matching "US2".
